@@ -1,5 +1,5 @@
 // 화면 꾸미기: 화면에 보여 줄 이름, 마지막 대사, 사진만 읽는다. 대화 내용과 캐릭터는 바꾸지 않는다.
-// 바꾸는 것은 하나뿐: 사용자가 ‘이름 바꾸기’를 눌러 저장했을 때 그 방의 이름.
+// 바꾸는 것은 둘뿐: ‘이름 바꾸기’를 눌러 저장한 방의 이름, 그리고 한 번 더 물어본 뒤 ‘삭제’를 누른 방.
 // 보관함은 어떤 대화가 어느 묶음에 있는지만 이 확장의 저장소(boxes.json)에 적는다.
 const COVER = "cover.json", BOXES = "boxes.json", MAX = 3000000, PIC = 400000, PAGE = 200, MOST = 1000;
 export function snippet(raw, bare = false) {
@@ -100,6 +100,13 @@ async function handle(m, userId) {
     const p = await soft(() => person(c.character_id, userId), null), list = await spindle.chat.getMessages(id, n ? { tail: Math.min(1000, n + 20), light: true, includeExtra: false } : { light: true, includeExtra: false });
     return send({ type: "sl_out", chatId: id, n, bare: m.bare === true, name: isGroup(c) ? c.name || "" : p?.name || "", room: dated(c.name) ? "" : c.name || "", items: pack(list, n, m.bare === true) });
   }
+  if (m.type === "sl_del") return inTurn(userId, async () => {
+    const ids = Array.isArray(m.chats) ? [...new Set(m.chats.filter((x) => typeof x === "string" && x && x.length <= 64))].slice(0, MOST) : [], gone = []; if (!ids.length) throw new Error("지울 방을 골라 주세요.");
+    // 이미 없는 방은 지운 것으로 친다. 하나가 안 지워져도 나머지는 이어서 지운다
+    for (const id of ids) { let ok = false; try { ok = (await spindle.chats.delete(id, userId)) || !(await spindle.chats.get(id, userId)); } catch (e) { if (!gone.length && /permission/i.test(String(e?.message || e))) throw e; console.warn("[화면 꾸미기] 방을 지우지 못함", e?.message || e); } if (ok) { gone.push(id); lines.delete(`${userId}:${id}`); } }
+    const s = new Set(gone), was = await soft(() => boxes(userId), null); let list = was; if (was?.some((b) => b.chats.some((x) => s.has(x)))) { list = was.map((b) => ({ ...b, chats: b.chats.filter((x) => !s.has(x)) })); await soft(() => spindle.userStorage.setJson(BOXES, { v: 1, list }, { userId }), null); }
+    return send({ type: "sl_gone", ids: gone, left: ids.length - gone.length, boxes: list });
+  });
   if (m.type === "sl_box") return inTurn(userId, async () => { const r = change(await boxes(userId), m); await spindle.userStorage.setJson(BOXES, { v: 1, list: r.boxes }, { userId }); return send({ type: "sl_boxes", op: m.op, made: m.op === "save" && !m.id ? r.id : "", boxes: r.boxes }); });
   if (m.type === "sl_chat") {
     const c = m.chatId ? await soft(() => spindle.chats.get(String(m.chatId), userId), null) : null, p = c ? await soft(() => person(c.character_id, userId), null) : null;
