@@ -207,7 +207,7 @@ export function setup(ctx) {
   const btn = (c, x, fn, label) => { const b = el("button", c, x); b.type = "button"; if (label) { b.setAttribute("aria-label", label); b.title = label; } b.addEventListener("click", fn); return b; };
   const ib = (n, label, fn, c = "sl-ib") => { const b = btn(c, undefined, fn, label); b.innerHTML = svg(n); return b; };
   // ===== 분위기 =====
-  let skin = "", ownMode = null, modeSet = false; try { skin = localStorage.getItem("soft_look.skin") || ""; } catch { /* 저장이 막혀 있으면 심플로 시작한다 */ } if (!SKINS.some((x) => x[0] === skin)) skin = "";
+  let skin = "", ownMode = null, modeSet = false; // 고르는 칸을 뺐으니, 예전에 다른 분위기를 골라 둔 기기도 심플로 시작한다
   function keepMode() { // 고른 분위기에 맞춰 밝은 화면과 어두운 화면을 맞추고, 심플로 돌아가면 원래대로 둔다
     const now = html.getAttribute("data-theme-mode"), want = skin ? (DARK[skin] ? "dark" : "light") : "";
     if (want) { if (!modeSet || now !== want) { if (!modeSet) ownMode = now; else if (now !== want) ownMode = now; modeSet = true; if (now !== want) html.setAttribute("data-theme-mode", want); } }
@@ -239,7 +239,6 @@ export function setup(ctx) {
     const w = el("div", "sl-menu"), m = el("div", "sl-sc"), all = tabs(), by = new Map(all.map((x) => [x.id, x])), mem = memoryButton(), gear = document.querySelector(`${DRAWER} [class*="_sidebarBottom_"]>button:last-of-type`);
     if (mem) by.set("@memory", { id: "@memory", name: "기억", glyph: "book", run: () => mem.click() }); if (gear) by.set("@settings", { id: "@settings", name: "설정", icon: gear.querySelector("svg")?.cloneNode(true), run: () => gear.click() });
     if (info?.name) { const b = btn("sl-now", undefined, () => { close(); by.get("profile")?.run(); }), i = el("i"), s = el("span"); if (info.avatar) i.append(face(info.avatar)); s.append(el("b", "", info.name), el("small", "", info.me ? `${info.me}${eu(info.me)} 대화 중` : "대화 중")); b.append(i, s); b.insertAdjacentHTML("beforeend", svg("r")); m.append(b); }
-    const sk = el("div", "sl-sk"); for (const [k, c, n] of SKINS) { const b = btn(`k-${c}`, undefined, () => { wear(k); drawMenu(); if (area) fit(); }); b.append(el("i"), document.createTextNode(n)); b.setAttribute("aria-pressed", String(skin === k)); sk.append(b); } m.append(sk);
     const g = el("div", "sl-g"), used = new Set(["profile"]); for (const id of FIRST) if (by.has(id)) { g.append(circle(by.get(id))); used.add(id); } if (!info?.name) used.delete("profile"); m.append(g);
     const kv = el("div", "sl-kv"), add = (k, v, id) => { if (!v || !by.has(id)) return; const b = btn("", undefined, () => { close(); by.get(id).run(); }); b.append(el("b", "", k), el("span", "", v)); b.firstChild.style.fontWeight = "550"; kv.append(b); };
     let line = ""; try { const a = ctx.connections?.getActive?.(); line = (ctx.connections?.list?.() || []).find((x) => x.id === a?.activeProfileId)?.name || ""; } catch { /* 연결 이름 없이 보여 준다 */ }
