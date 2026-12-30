@@ -1,13 +1,18 @@
-// 화면 꾸미기: 화면에 보여 줄 이름, 마지막 대사, 사진만 읽는다. 채팅과 캐릭터는 바꾸지 않는다.
+// 화면 꾸미기: 화면에 보여 줄 이름, 마지막 대사, 사진만 읽는다. 대화 내용과 캐릭터는 바꾸지 않는다.
+// 바꾸는 것은 하나뿐: 사용자가 ‘이름 바꾸기’를 눌러 저장했을 때 그 방의 이름.
 // 보관함은 어떤 대화가 어느 묶음에 있는지만 이 확장의 저장소(boxes.json)에 적는다.
 const COVER = "cover.json", BOXES = "boxes.json", MAX = 3000000, PIC = 400000, PAGE = 200, MOST = 1000;
-export function snippet(raw) {
-  const t = String(raw || "").replace(/<think[\s\S]*?<\/think\w*>/gi, "").replace(/```[\s\S]*?(```|$)/g, "").replace(/<(style|script|details|group-chat|peek-view)\b[\s\S]*?<\/\1>/gi, "").replace(/<[^>\n]*>/g, "").replace(/!\[[^\]]*\]\([^)]*\)|\[\[[^\]\n]*\]\]|📱\[[^\]\n]*\]/g, "").replace(/[*_`#>]/g, "").trim();
+export function snippet(raw, bare = false) {
+  const t = String(raw || "").replace(/<think[\s\S]*?<\/think\w*>/gi, "").replace(bare ? /```\w*|<(style|script)\b[\s\S]*?<\/\1>/gi : /$^/, "").replace(/<think[\s\S]*?<\/think\w*>/gi, "").replace(/```[\s\S]*?(```|$)/g, "").replace(bare ? /$^/ : /<(style|script|details|group-chat|peek-view)\b[\s\S]*?<\/\1>/gi, "").replace(/<[^>\n]*>/g, "").replace(/!\[[^\]]*\]\([^)]*\)|\[\[[^\]\n]*\]\]|📱\[[^\]\n]*\]/g, "").replace(/[*_`#>]/g, "").trim();
   if (!t) return "";
   // 마지막 대사가 있으면 그것을, 없으면 마지막 줄을 보여 준다
   const said = [...t.matchAll(/["“]([^"“”\n]{2,200})["”]/g)].map((m) => m[1].trim()).filter(Boolean), line = said.length ? `"${said[said.length - 1]}"` : t.split("\n").map((x) => x.trim()).filter(Boolean).pop() || "";
   return line.length > 90 ? `${line.slice(0, 88).trimEnd()}…` : line;
 }
+// 마지막 답이 비었거나 상태창뿐이면 그 앞의 말을 보여 준다
+export const lastLine = (list) => { const m = [...(list || [])].reverse().filter((x) => x && x.role !== "system"); for (const bare of [false, true]) for (const x of m) { const v = snippet(x.content, bare); if (v) return v; } return ""; };
+// 새 방을 만들면 루미버스가 날짜와 시간을 이름으로 붙인다. 그런 이름인지 본다
+export const dated = (n) => /^\d{4}\. ?\d{1,2}\. ?\d{1,2}\.? (오전|오후) ?\d{1,2}:\d\d(:\d\d)?$/.test(String(n).trim()) || /^[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}(,| at) \d{1,2}:\d\d(:\d\d)?\s?(AM|PM)$/.test(String(n).trim());
 const who = new Map();
 async function person(id, userId) {
   if (!id) return null; const key = `${userId}:${id}`, old = who.get(key); if (old && Date.now() - old.at < 60000) return old.v;
@@ -29,7 +34,7 @@ async function people(userId) {
 }
 async function line(id, at, userId) {
   const key = `${userId}:${id}`, old = lines.get(key); if (old && old.at === at) return old.v;
-  const last = await soft(async () => (await spindle.chat.getMessages(id, { tail: 3, light: true })).filter((m) => m.role !== "system").pop(), null), v = snippet(last?.content);
+  const last = await soft(async () => await spindle.chat.getMessages(id, { tail: 6, light: true }), null), v = lastLine(last);
   if (last) lines.set(key, { at, v }); if (lines.size > 4000) lines.delete(lines.keys().next().value); return v;
 }
 async function everything(userId) {
@@ -37,7 +42,7 @@ async function everything(userId) {
   const chars = await soft(() => people(userId), []), by = new Map(chars.map((c) => [c.id, c])), rooms = [];
   for (const c of list) {
     const p = by.get(c.character_id), who = p?.name || "", at = c.updated_at || 0, had = lines.get(`${userId}:${c.id}`);
-    rooms.push({ id: c.id, cid: p ? c.character_id : "", name: c.name || who || "이름 없는 방", who: isGroup(c) ? c.name || who : who || c.name || "이름 없는 방", group: isGroup(c), avatar: p?.avatar || "", art: p?.art || "", at: at * 1000, line: had && had.at === at ? had.v : null });
+    rooms.push({ id: c.id, cid: p ? c.character_id : "", name: (dated(c.name) ? who : c.name) || c.name || who || "이름 없는 방", own: c.name || "", who: isGroup(c) ? c.name || who : who || c.name || "이름 없는 방", group: isGroup(c), avatar: p?.avatar || "", art: p?.art || "", at: at * 1000, line: had && had.at === at ? had.v : null });
   }
   if (rooms[0] && rooms[0].line === null) rooms[0].line = await line(rooms[0].id, rooms[0].at / 1000, userId);
   const tally = new Map(); for (const r of rooms) if (r.cid && !r.group) { const t = tally.get(r.cid) || { n: 0, at: 0 }; t.n++; t.at = Math.max(t.at, r.at); tally.set(r.cid, t); }
@@ -76,6 +81,10 @@ async function handle(m, userId) {
   const send = (x) => spindle.sendToFrontend(x, userId);
   if (m.type === "sl_home") return send({ type: "sl_home", cover: await soft(() => cover(userId), { kind: "cake", pos: 50 }), boxes: await soft(() => boxes(userId), null), ...(await everything(userId)) });
   if (m.type === "sl_lines") { const out = {}; for (const x of (Array.isArray(m.want) ? m.want : []).slice(0, 24)) if (typeof x?.id === "string") out[x.id] = await line(x.id, Number(x.at) / 1000 || 0, userId); return send({ type: "sl_lines", lines: out }); }
+  if (m.type === "sl_name") {
+    const id = String(m.chatId || ""), name = text(m.name, 80); if (!name) throw new Error("방 이름을 적어 주세요."); if (!(await spindle.chats.get(id, userId))) throw new Error("이 방을 찾지 못했어요.");
+    await spindle.chats.update(id, { name }, userId); return send({ type: "sl_name", id, name });
+  }
   if (m.type === "sl_box") return inTurn(userId, async () => { const r = change(await boxes(userId), m); await spindle.userStorage.setJson(BOXES, { v: 1, list: r.boxes }, { userId }); return send({ type: "sl_boxes", op: m.op, made: m.op === "save" && !m.id ? r.id : "", boxes: r.boxes }); });
   if (m.type === "sl_chat") {
     const c = m.chatId ? await soft(() => spindle.chats.get(String(m.chatId), userId), null) : null, p = c ? await soft(() => person(c.character_id, userId), null) : null;

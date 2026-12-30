@@ -340,10 +340,14 @@ export function setup(ctx) {
 
   // ===== 보관함 만들고 고치기 =====
   function drawMove(r) {
-    const w = el("div", "sl-sheet"), p = el("div", "sl-pk"), now = boxOf(r.id); if (!boxes) return;
-    for (const b of boxes) if (b !== now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", id: b.id, chats: [r.id] })), i = el("i"); i.style.cssText = "position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;overflow:hidden"; mark(i, b.icon); const im = i.querySelector("img"); if (im) im.style.cssText = "width:100%;height:100%;object-fit:cover"; else i.firstChild.style.cssText = "width:80%;height:80%"; o.append(i, b.name); p.append(o); }
-    const n = btn("", undefined, () => drawBox(null, [r.id])); n.innerHTML = svg("fold"); n.append("새 보관함 만들어 넣기"); n.firstChild.style.margin = "0 8.5px"; p.append(n); if (now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", chats: [r.id] })); o.innerHTML = svg("back"); o.append(`${now.name}에서 빼기`); o.firstChild.style.margin = "0 8.5px"; p.prepend(o); }
-    w.append(head(r.name), p, oops()); show("move", "보관함에 넣기", w);
+    const w = el("div", "sl-sheet"), p = el("div", "sl-pk"), now = boxOf(r.id);
+    for (const b of boxes || []) if (b !== now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", id: b.id, chats: [r.id] })), i = el("i"); i.style.cssText = "position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;overflow:hidden"; mark(i, b.icon); const im = i.querySelector("img"); if (im) im.style.cssText = "width:100%;height:100%;object-fit:cover"; else i.firstChild.style.cssText = "width:80%;height:80%"; o.append(i, b.name); p.append(o); }
+    const n = btn("", undefined, () => drawBox(null, [r.id])); n.innerHTML = svg("fold"); n.append("새 보관함 만들어 넣기"); n.firstChild.style.margin = "0 8.5px"; if (boxes) p.append(n); const nm = btn("", undefined, () => drawName(r)); nm.innerHTML = svg("pen"); nm.append("이름 바꾸기"); nm.firstChild.style.margin = "0 8.5px"; if (now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", chats: [r.id] })); o.innerHTML = svg("back"); o.append(`${now.name}에서 빼기`); o.firstChild.style.margin = "0 8.5px"; p.prepend(o); } p.prepend(nm);
+    w.append(head(r.name)); if (boxes?.length) p.insertBefore(el("h2", "", "보관함에 넣기"), p.children[now ? 2 : 1]); w.append(p, oops()); show("move", "이 대화", w);
+  }
+  function drawName(r) {
+    const w = el("div", "sl-sheet"), name = el("input", "sl-in"), e = oops(), save = btn("sl-main sl-wide", "저장", () => { if (!name.value.trim()) { e.textContent = "방 이름을 적어 주세요."; name.focus(); return; } e.textContent = ""; send({ type: "sl_name", chatId: r.id, name: name.value }); });
+    name.placeholder = "방 이름"; name.maxLength = 80; name.value = r.own && r.own !== r.name ? "" : r.name; name.setAttribute("aria-label", "방 이름"); name.addEventListener("keydown", (k) => { if (k.key === "Enter" && !k.isComposing) { k.preventDefault(); save.click(); } }); w.append(head("이름 바꾸기"), name, e, save); show("name", "이름 바꾸기", w); name.focus();
   }
   function drawBox(b, chats = []) {
     if (!boxes) return; let icon = b?.icon || { k: "px", v: Object.keys(PX)[boxes.length % Object.keys(PX).length] }, mine = icon.k === "mine" ? icon.v : "";
@@ -395,10 +399,11 @@ export function setup(ctx) {
   offs.push(ctx.onBackendMessage((m) => {
     if (m?.type === "sl_home") { home = { rooms: Array.isArray(m.rooms) ? m.rooms : [], chars: Array.isArray(m.chars) ? m.chars : [] }; for (const r of home.rooms) if (r.line !== null) said.set(r.id, r.line); boxes = Array.isArray(m.boxes) ? m.boxes : null; homeError = ""; cover = m.cover || cover; draw(); }
     else if (m?.type === "sl_lines") heard(m.lines || {});
+    else if (m?.type === "sl_name") { const r = home?.rooms.find((x) => x.id === m.id); if (r) r.name = r.own = m.name; if (sheet === "name") close(); draw(); }
     else if (m?.type === "sl_boxes") { boxes = m.boxes; if (m.made) { open = m.made; tab = "chats"; find = false; } if (open && !boxes.some((b) => b.id === open)) open = ""; if (["box", "pick", "move"].includes(sheet)) close(); draw(); }
     else if (m?.type === "sl_cover") { cover = m.cover; sheetError = ""; draw(); if (sheet === "cover") drawCover(); }
     else if (m?.type === "sl_chat") { if (m.chatId !== chatId()) return; info = m; title.textContent = m.name; if (menuOpen) drawMenu(); }
-    else if (m?.type === "sl_error") { if (m.from === "sl_home") { homeError = m.message; sync(); } else if (m.from === "sl_cover") { sheetError = m.message; if (sheet === "cover") drawCover(); } else if (m.from === "sl_box") { sheetError = m.message; const e = ov.querySelector(".sl-er"); if (e) e.textContent = m.message; } }
+    else if (m?.type === "sl_error") { if (m.from === "sl_home") { homeError = m.message; sync(); } else if (m.from === "sl_cover") { sheetError = m.message; if (sheet === "cover") drawCover(); } else if (["sl_box", "sl_name"].includes(m.from)) { sheetError = m.message; const e = ov.querySelector(".sl-er"); if (e) e.textContent = m.message; } }
   }));
   offs.push(ctx.permissions?.onChanged?.(() => { homeError = ""; if (page.isConnected) send({ type: "sl_home" }); })); sync();
   return () => { mo.disconnect(); hm.disconnect(); ro?.disconnect(); clearTimeout(queued); window.removeEventListener("keydown", key, true); for (const f of offs) { try { f?.(); } catch { /* 이미 정리됨 */ } } seen.disconnect(); more60.disconnect(); clearTimeout(asking); dock.remove(); for (const a of ["data-sl-chat", "data-sl-home", "data-sl-all", "data-sl-lib"]) html.removeAttribute(a); html.style.removeProperty("--sl-under"); html.style.removeProperty("--sl-solid"); ov.remove(); bar.remove(); more.remove(); page.remove(); };
