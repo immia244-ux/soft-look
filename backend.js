@@ -1,5 +1,6 @@
-// 화면 꾸미기: 첫 화면과 메뉴에 보여 줄 이름, 마지막 대사, 사진만 읽는다. 채팅과 캐릭터는 바꾸지 않는다.
-const COVER = "cover.json", MAX = 3000000;
+// 화면 꾸미기: 화면에 보여 줄 이름, 마지막 대사, 사진만 읽는다. 채팅과 캐릭터는 바꾸지 않는다.
+// 보관함은 어떤 대화가 어느 묶음에 있는지만 이 확장의 저장소(boxes.json)에 적는다.
+const COVER = "cover.json", BOXES = "boxes.json", MAX = 3000000, PIC = 400000, PAGE = 200, MOST = 1000;
 export function snippet(raw) {
   const t = String(raw || "").replace(/<think[\s\S]*?<\/think\w*>/gi, "").replace(/```[\s\S]*?(```|$)/g, "").replace(/<(style|script|details|group-chat|peek-view)\b[\s\S]*?<\/\1>/gi, "").replace(/<[^>\n]*>/g, "").replace(/!\[[^\]]*\]\([^)]*\)|\[\[[^\]\n]*\]\]|📱\[[^\]\n]*\]/g, "").replace(/[*_`#>]/g, "").trim();
   if (!t) return "";
@@ -18,17 +19,64 @@ async function cover(userId) {
   if (!(await spindle.userStorage.exists(COVER, userId))) return { kind: "cake", pos: 50 };
   const v = JSON.parse(await spindle.userStorage.read(COVER, userId)); return { kind: ["cake", "art", "mine"].includes(v?.kind) ? v.kind : "cake", pos: Math.max(0, Math.min(100, Number(v?.pos ?? 50) || 0)), ...(v?.data ? { data: v.data } : {}) };
 }
-async function rooms(userId) {
-  const { data } = await spindle.chats.list({ limit: 30, userId }), out = [];
-  for (const c of (data || []).filter((x) => x && !x.metadata?.temporary && !x.metadata?.is_temporary).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0)).slice(0, 7)) {
-    const p = await soft(() => person(c.character_id, userId), null), last = await soft(async () => (await spindle.chat.getMessages(c.id, { tail: 3, light: true })).filter((m) => m.role !== "system").pop(), null);
-    out.push({ id: c.id, name: (isGroup(c) ? c.name : p?.name) || c.name || "이름 없는 방", room: c.name || "", avatar: p?.avatar || "", art: p?.art || "", line: snippet(last?.content), at: (c.updated_at || 0) * 1000 });
-  }
-  return out;
+// ===== 대화와 캐릭터 목록 =====
+async function every(get) { const out = []; for (let offset = 0; offset < MOST; offset += PAGE) { const r = await get(offset), d = r?.data || []; out.push(...d); if (d.length < PAGE || out.length >= (r?.total ?? 0)) break; } return out; }
+const cast = new Map(), lines = new Map();
+async function people(userId) {
+  const old = cast.get(userId); if (old && Date.now() - old.at < 15000) return old.v;
+  const v = (await every((offset) => spindle.characters.list({ limit: PAGE, offset, userId }))).map((c) => ({ id: c.id, name: c.name || "이름 없음", avatar: `/api/v1/characters/${encodeURIComponent(c.id)}/avatar?size=sm`, art: `/api/v1/characters/${encodeURIComponent(c.id)}/avatar?size=lg`, at: (c.updated_at || c.created_at || 0) * 1000 }));
+  cast.set(userId, { at: Date.now(), v }); return v;
 }
+async function line(id, at, userId) {
+  const key = `${userId}:${id}`, old = lines.get(key); if (old && old.at === at) return old.v;
+  const last = await soft(async () => (await spindle.chat.getMessages(id, { tail: 3, light: true })).filter((m) => m.role !== "system").pop(), null), v = snippet(last?.content);
+  if (last) lines.set(key, { at, v }); if (lines.size > 4000) lines.delete(lines.keys().next().value); return v;
+}
+async function everything(userId) {
+  const list = (await every((offset) => spindle.chats.list({ limit: PAGE, offset, userId }))).filter((c) => c && !c.metadata?.temporary && !c.metadata?.is_temporary && !c.metadata?.hidden_from_recent).sort((x, y) => (y.updated_at || 0) - (x.updated_at || 0));
+  const chars = await soft(() => people(userId), []), by = new Map(chars.map((c) => [c.id, c])), rooms = [];
+  for (const c of list) {
+    const p = by.get(c.character_id), who = p?.name || "", at = c.updated_at || 0, had = lines.get(`${userId}:${c.id}`);
+    rooms.push({ id: c.id, cid: p ? c.character_id : "", name: c.name || who || "이름 없는 방", who: isGroup(c) ? c.name || who : who || c.name || "이름 없는 방", group: isGroup(c), avatar: p?.avatar || "", art: p?.art || "", at: at * 1000, line: had && had.at === at ? had.v : null });
+  }
+  if (rooms[0] && rooms[0].line === null) rooms[0].line = await line(rooms[0].id, rooms[0].at / 1000, userId);
+  const tally = new Map(); for (const r of rooms) if (r.cid && !r.group) { const t = tally.get(r.cid) || { n: 0, at: 0 }; t.n++; t.at = Math.max(t.at, r.at); tally.set(r.cid, t); }
+  return { rooms, chars: chars.map((c) => ({ ...c, count: tally.get(c.id)?.n || 0, at: Math.max(c.at, tally.get(c.id)?.at || 0) })).sort((x, y) => y.at - x.at) };
+}
+
+// ===== 보관함 =====
+const text = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+export function icon(v) {
+  if (v?.k === "mine" && typeof v.v === "string" && v.v.length <= PIC && /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v.v)) return { k: "mine", v: v.v };
+  if (v?.k === "art" && typeof v.v === "string" && /^[\w-]{1,64}$/.test(v.v)) return { k: "art", v: v.v };
+  return { k: "px", v: text(v?.k === "px" ? v.v : "", 10) || "체리" };
+}
+export function change(list, m, make = () => crypto.randomUUID()) {
+  const boxes = list.map((b) => ({ ...b, chats: [...b.chats] })), ids = Array.isArray(m.chats) ? [...new Set(m.chats.filter((x) => typeof x === "string" && x.length <= 64))].slice(0, 5000) : [], at = boxes.findIndex((b) => b.id === m.id), need = () => { if (at < 0) throw new Error("보관함을 찾지 못했어요. 화면을 다시 열어 주세요."); return boxes[at]; };
+  const leave = () => { const s = new Set(ids); for (const b of boxes) b.chats = b.chats.filter((x) => !s.has(x)); };
+  if (m.op === "save") {
+    const name = text(m.name, 30); if (!name) throw new Error("보관함 이름을 적어 주세요.");
+    if (m.id) { const b = need(); b.name = name; b.icon = icon(m.icon); return { boxes, id: b.id }; }
+    if (boxes.length >= 100) throw new Error("보관함은 100개까지 만들 수 있어요."); const id = make(); leave(); boxes.push({ id, name, icon: icon(m.icon), chats: ids }); return { boxes, id };
+  }
+  if (m.op === "del") { need(); boxes.splice(at, 1); return { boxes }; }
+  if (m.op === "first") { const b = need(); boxes.splice(at, 1); boxes.unshift(b); return { boxes, id: b.id }; }
+  if (m.op === "set") { const b = need(); leave(); b.chats = ids; return { boxes, id: b.id }; }
+  if (m.op === "move") { if (m.id) { const b = need(); leave(); b.chats = [...ids, ...b.chats]; return { boxes, id: b.id }; } leave(); return { boxes }; }
+  throw new Error("알 수 없는 요청이에요.");
+}
+async function boxes(userId) {
+  if (!(await spindle.userStorage.exists(BOXES, userId))) return [];
+  const v = JSON.parse(await spindle.userStorage.read(BOXES, userId)); if (!Array.isArray(v?.list)) throw new Error("보관함 파일을 읽지 못했어요.");
+  return v.list.filter((b) => b && typeof b.id === "string").map((b) => ({ id: b.id, name: text(b.name, 30) || "보관함", icon: icon(b.icon), chats: Array.isArray(b.chats) ? b.chats.filter((x) => typeof x === "string") : [] }));
+}
+const turns = new Map();
+const inTurn = (userId, fn) => { const p = (turns.get(userId) || Promise.resolve()).catch(() => {}).then(fn); turns.set(userId, p); return p; };
 async function handle(m, userId) {
   const send = (x) => spindle.sendToFrontend(x, userId);
-  if (m.type === "sl_home") return send({ type: "sl_home", cover: await soft(() => cover(userId), { kind: "cake", pos: 50 }), rooms: await rooms(userId) });
+  if (m.type === "sl_home") return send({ type: "sl_home", cover: await soft(() => cover(userId), { kind: "cake", pos: 50 }), boxes: await soft(() => boxes(userId), null), ...(await everything(userId)) });
+  if (m.type === "sl_lines") { const out = {}; for (const x of (Array.isArray(m.want) ? m.want : []).slice(0, 24)) if (typeof x?.id === "string") out[x.id] = await line(x.id, Number(x.at) / 1000 || 0, userId); return send({ type: "sl_lines", lines: out }); }
+  if (m.type === "sl_box") return inTurn(userId, async () => { const r = change(await boxes(userId), m); await spindle.userStorage.setJson(BOXES, { v: 1, list: r.boxes }, { userId }); return send({ type: "sl_boxes", op: m.op, made: m.op === "save" && !m.id ? r.id : "", boxes: r.boxes }); });
   if (m.type === "sl_chat") {
     const c = m.chatId ? await soft(() => spindle.chats.get(String(m.chatId), userId), null) : null, p = c ? await soft(() => person(c.character_id, userId), null) : null;
     const me = await soft(() => spindle.personas.getActive(userId), null), a = await soft(() => spindle.presets.getActive(m.chatId ? String(m.chatId) : undefined, userId), null), preset = a?.preset_id ? await soft(() => spindle.presets.get(a.preset_id, userId), null) : null;
