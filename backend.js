@@ -89,7 +89,7 @@ async function handle(m, userId) {
   if (m.type === "sl_chat") {
     const c = m.chatId ? await soft(() => spindle.chats.get(String(m.chatId), userId), null) : null, p = c ? await soft(() => person(c.character_id, userId), null) : null;
     const me = await soft(() => spindle.personas.getActive(userId), null), a = await soft(() => spindle.presets.getActive(m.chatId ? String(m.chatId) : undefined, userId), null), preset = a?.preset_id ? await soft(() => spindle.presets.get(a.preset_id, userId), null) : null;
-    return send({ type: "sl_chat", chatId: m.chatId || "", name: c ? (isGroup(c) ? c.name : p?.name) || c.name || "" : "", avatar: p?.avatar || "", me: me?.name || "", preset: preset?.name || "" });
+    return send({ type: "sl_chat", chatId: m.chatId || "", name: c ? (isGroup(c) ? c.name : p?.name) || c.name || "" : "", room: c ? (dated(c.name) ? p?.name : c.name) || c.name || p?.name || "" : "", own: c?.name || "", avatar: p?.avatar || "", me: me?.name || "", preset: preset?.name || "" });
   }
   if (m.type === "sl_cover") {
     const now = await soft(() => cover(userId), { kind: "cake", pos: 50 }), next = { kind: ["cake", "art", "mine"].includes(m.kind) ? m.kind : now.kind, pos: Number.isFinite(m.pos) ? Math.max(0, Math.min(100, m.pos)) : now.pos, data: now.data };
