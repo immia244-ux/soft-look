@@ -40,7 +40,7 @@ html[data-sl-chat] [data-component="InputArea"] [class*="_actionBar_"]::-webkit-
 html[data-sl-chat] [data-component="InputArea"] [class*="_inputWrapper_"]{order:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:0!important}
 html[data-sl-chat] [data-component="InputArea"] textarea,html[data-sl-chat] [data-component="InputArea"] [class*="_textareaMirror_"]{padding-left:11px!important}
 /* 쓰는 글씨. 화면이 저절로 확대되는 기기에서는 원래 크기로 돌아간다 */
-html[data-sl-chat]:not([data-sl-big]) [data-component="InputArea"] textarea[class*="_textarea_"],html[data-sl-chat]:not([data-sl-big]) [data-component="InputArea"] [class*="_textareaMirror_"]{font-size:var(--sl-type,14px)!important;padding-top:9.5px!important;padding-bottom:9.5px!important}
+html[data-sl-chat]:not([data-sl-big]) [data-component="InputArea"] textarea[class*="_textarea_"],html[data-sl-chat]:not([data-sl-big]) [data-component="InputArea"] [class*="_textareaMirror_"]{font-size:var(--sl-type,15px)!important;padding-top:8.75px!important;padding-bottom:8.75px!important}
 html[data-sl-chat] [class*="_portraitTab_"]:not([class*="_portraitTabActive_"]){display:none!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_attachBtn_"]{order:2;width:40px!important;height:40px!important;border-radius:50%!important;color:var(--sl-s)!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_attachBtn_"] svg{width:20px;height:20px}
