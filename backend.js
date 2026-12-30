@@ -49,6 +49,16 @@ async function everything(userId) {
   return { rooms, chars: chars.map((c) => ({ ...c, count: tally.get(c.id)?.n || 0, at: Math.max(c.at, tally.get(c.id)?.at || 0) })).sort((x, y) => y.at - x.at) };
 }
 
+// ===== 내보내기 =====
+// 고른 만큼만 읽어서 화면으로 돌려준다. 어디로 보낼지는 사용자가 휴대폰의 공유 창에서 고른다
+const thought = (t) => String(t || "").replace(/<think[\s\S]*?<\/think\w*>/gi, "").replace(/data:[a-z]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/g, "사진").trim();
+export const story = (raw) => { const t = thought(raw).replace(/```[\s\S]*?(```|$)/g, "").replace(/<(style|script|details|group-chat|peek-view)\b[\s\S]*?<\/\1>/gi, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>\n]*>/gi, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim(); return t; };
+export function pack(list, n, bare) {
+  const all = (list || []).filter((m) => m && m.role !== "system" && !m.hidden), out = [];
+  for (const m of n ? all.slice(-n) : all) { const t = bare ? story(m.content) : thought(m.content); if (t) out.push({ i: Number.isFinite(m.index_in_chat) ? m.index_in_chat + 1 : 0, who: m.name || (m.role === "user" ? "나" : "캐릭터"), text: t }); }
+  return out;
+}
+
 // ===== 보관함 =====
 const text = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 export function icon(v) {
@@ -84,6 +94,11 @@ async function handle(m, userId) {
   if (m.type === "sl_name") {
     const id = String(m.chatId || ""), name = text(m.name, 80); if (!name) throw new Error("방 이름을 적어 주세요."); if (!(await spindle.chats.get(id, userId))) throw new Error("이 방을 찾지 못했어요.");
     await spindle.chats.update(id, { name }, userId); return send({ type: "sl_name", id, name });
+  }
+  if (m.type === "sl_out") {
+    const id = String(m.chatId || ""), n = [10, 30].includes(m.n) ? m.n : 0, c = await spindle.chats.get(id, userId); if (!c) throw new Error("이 방을 찾지 못했어요.");
+    const p = await soft(() => person(c.character_id, userId), null), list = await spindle.chat.getMessages(id, n ? { tail: Math.min(1000, n + 20), light: true, includeExtra: false } : { light: true, includeExtra: false });
+    return send({ type: "sl_out", chatId: id, n, bare: m.bare === true, name: isGroup(c) ? c.name || "" : p?.name || "", room: dated(c.name) ? "" : c.name || "", items: pack(list, n, m.bare === true) });
   }
   if (m.type === "sl_box") return inTurn(userId, async () => { const r = change(await boxes(userId), m); await spindle.userStorage.setJson(BOXES, { v: 1, list: r.boxes }, { userId }); return send({ type: "sl_boxes", op: m.op, made: m.op === "save" && !m.id ? r.id : "", boxes: r.boxes }); });
   if (m.type === "sl_chat") {

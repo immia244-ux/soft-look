@@ -167,6 +167,7 @@ html[data-sl-home][data-sl-all] .sl-back{display:flex;align-items:center;gap:4px
 .sl-cvs img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .sl .sl-wide{display:block;width:100%;height:46px;margin-top:18px;border-radius:25px}
 .sl .sl-wide:disabled{opacity:.45;cursor:default}
+.sl .sl-two button:disabled{opacity:.45}
 .sl-two{display:flex;gap:8px;margin-top:8px}
 .sl .sl-two button{flex:1;min-height:40px;border-radius:20px;text-align:center;font-weight:550;color:var(--sl-s);background:var(--sl-chip)}
 .sl .sl-two .sl-hot{background:var(--sl-a);color:var(--sl-on);font-weight:650}
@@ -179,7 +180,7 @@ html[data-sl-home][data-sl-all] .sl-back{display:flex;align-items:center;gap:4px
 .sl-foot{flex:none;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .sl-foot .sl-main{display:block;width:100%;height:46px;border-radius:25px}
 .sl-foot .sl-main:disabled{opacity:.45}
-.sl-er{margin:10px 4px 0;font-size:13px;color:var(--sl-t)}
+.sl .sl-er:not(:empty){margin:12px 8px 0;font-size:13px;color:var(--sl-t)}
 @media (max-width:600px){.sl-menu{width:100%;height:100%;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top,0px)}}
 @media (min-width:601px){.sl-sheet{align-self:center;border-radius:30px}.sl-pic{height:300px}}
 `;
@@ -187,6 +188,7 @@ const P = {
   back: '<path d="M15 5l-7 7 7 7"/>', r: '<path d="M10 7l5 5-5 5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', menu: '<path d="M4 8h16M4 16h11"/>', find: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   cam: '<path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.200" r="3.500"/>', pic: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 16l4.500-4 4 3.500L16 12l4 4"/>', book: '<path d="M12 6C10 4.500 7 4 4 4.500V19c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v14.500"/>', cake: '<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 15.500c1.300 1.300 2.700 1.300 4 0 1.300 1.300 2.700 1.300 4 0 1.300 1.300 2.700 1.300 4 0 1.300 1.300 2.700 1.300 4 0M12 11V8"/><circle cx="12" cy="6" r="1.800"/>',
   home: '<path d="M4 11l8-7 8 7v8a1.500 1.500 0 0 1-1.500 1.500H15v-6H9v6H5.500A1.500 1.500 0 0 1 4 19z"/>', chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>', card: '<rect x="4" y="4" width="7" height="10" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="17" width="7" height="3" rx="1.500"/><rect x="13" y="14" width="7" height="6" rx="2"/>', fold: '<path d="M3.500 7.500a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM12 11v5M9.500 13.500h5"/>', ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', pen: '<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.500zM14 6.500l3 3"/>',
+  out: '<path d="M12 14V4M8.500 7.500L12 4l3.500 3.500M8 11H6.500a1.500 1.500 0 0 0-1.500 1.500v6A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500H16"/>',
   more: '<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="19" cy="12" r="1.700"/></g>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', list: '<path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/>', check: '<path d="M4 7l1.500 1.500L8 6M4 16l1.500 1.500L8 15M12 7.500h8M12 16.500h8"/>', gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 };
 const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -244,6 +246,7 @@ export function setup(ctx) {
     const gear = area.querySelector('[data-composer-pinned="customize"]'), seen = new Set(), g = el("div", "sl-g");
     const put = (name, icon, run) => { if (!name || seen.has(name)) return; seen.add(name); g.append(circle({ name, icon, run })); };
     const short = (b) => (b.getAttribute("aria-label") || b.title || "").replace(/\s*[(:（].*$/, "").trim();
+    { const id = chatId(); if (id) { const x = circle({ name: "내보내기", glyph: "out", run: () => drawOut(id) }); seen.add("내보내기"); g.append(x); } }
     for (const { b, extras } of items) put(extras ? "더 많은 기능" : short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
     for (const b of document.querySelectorAll('[class*="_nativeDockActions_"] button')) if (!b.disabled) put(short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
     const face2 = document.querySelector('[data-component="ChatView"] [class*="_portraitTab_"]'); if (face2) put("캐릭터 사진", face2.querySelector("svg")?.cloneNode(true), () => face2.click());
@@ -349,12 +352,30 @@ export function setup(ctx) {
   function drawMove(r) {
     const w = el("div", "sl-sheet"), p = el("div", "sl-pk"), now = boxOf(r.id);
     for (const b of boxes || []) if (b !== now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", id: b.id, chats: [r.id] })), i = el("i"); i.style.cssText = "position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;overflow:hidden"; mark(i, b.icon); const im = i.querySelector("img"); if (im) im.style.cssText = "width:100%;height:100%;object-fit:cover"; else i.firstChild.style.cssText = "width:80%;height:80%"; o.append(i, b.name); p.append(o); }
-    const n = btn("", undefined, () => drawBox(null, [r.id])); n.innerHTML = svg("fold"); n.append("새 보관함 만들어 넣기"); n.firstChild.style.margin = "0 8.5px"; if (boxes) p.append(n); const nm = btn("", undefined, () => drawName(r)); nm.innerHTML = svg("pen"); nm.append("이름 바꾸기"); nm.firstChild.style.margin = "0 8.5px"; if (now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", chats: [r.id] })); o.innerHTML = svg("back"); o.append(`${now.name}에서 빼기`); o.firstChild.style.margin = "0 8.5px"; p.prepend(o); } p.prepend(nm);
-    w.append(head(r.name)); if (boxes?.length) p.insertBefore(el("h2", "", "보관함에 넣기"), p.children[now ? 2 : 1]); w.append(p, oops()); show("move", "이 대화", w);
+    const n = btn("", undefined, () => drawBox(null, [r.id])); n.innerHTML = svg("fold"); n.append("새 보관함 만들어 넣기"); n.firstChild.style.margin = "0 8.5px"; if (boxes) p.append(n); const nm = btn("", undefined, () => drawName(r)); nm.innerHTML = svg("pen"); nm.append("이름 바꾸기"); nm.firstChild.style.margin = "0 8.5px"; const ex = btn("", undefined, () => drawOut(r.id)); ex.innerHTML = svg("out"); ex.append("내보내기"); ex.firstChild.style.margin = "0 8.5px"; if (now) { const o = btn("", undefined, () => send({ type: "sl_box", op: "move", chats: [r.id] })); o.innerHTML = svg("back"); o.append(`${now.name}에서 빼기`); o.firstChild.style.margin = "0 8.5px"; p.prepend(o); } p.prepend(nm, ex);
+    w.append(head(r.name)); if (boxes?.length) p.insertBefore(el("h2", "", "보관함에 넣기"), p.children[now ? 3 : 2]); w.append(p, oops()); show("move", "이 대화", w);
   }
   function drawName(r) {
     const w = el("div", "sl-sheet"), name = el("input", "sl-in"), e = oops(), save = btn("sl-main sl-wide", "저장", () => { if (!name.value.trim()) { e.textContent = "방 이름을 적어 주세요."; name.focus(); return; } e.textContent = ""; send({ type: "sl_name", chatId: r.id, name: name.value }); });
     name.placeholder = "방 이름"; name.maxLength = 80; name.value = r.own && r.own !== r.name ? "" : r.name; name.setAttribute("aria-label", "방 이름"); name.addEventListener("keydown", (k) => { if (k.key === "Enter" && !k.isComposing) { k.preventDefault(); save.click(); } }); w.append(head("이름 바꾸기"), name, e, save); show("name", "이름 바꾸기", w); name.focus();
+  }
+  // ===== 내보내기 =====
+  // 글은 창을 열 때 미리 받아 둔다. 아이폰은 누른 그 순간에만 공유 창을 열 수 있다
+  let out = null; const deliver = { n: 10, bare: true };
+  const fileOf = () => { const d = new Date(), pad = (v) => String(v).padStart(2, "0"); return new File([out.text], `${(out.room || out.name || "대화").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 40) || "대화"} ${pad(d.getMonth() + 1)}${pad(d.getDate())}.txt`, { type: "text/plain" }); };
+  function drawOut(id) {
+    out = null; const w = el("div", "sl-sheet"), info = el("p", "sl-er", "불러오는 중이에요."), seg = (list, key) => { const d = el("div", "sl-seg"), all = []; for (const [t, v] of list) { const b = btn("", t, () => { deliver[key] = v; for (const [x, y] of all) x.setAttribute("aria-pressed", String(y === v)); load(); }); b.setAttribute("aria-pressed", String(deliver[key] === v)); all.push([b, v]); d.append(b); } return d; };
+    const can = !!navigator.share, files = (() => { try { return can && !!navigator.canShare?.({ files: [new File(["a"], "a.txt", { type: "text/plain" })] }); } catch { return false; } })();
+    const hand = async (data) => { try { await navigator.share(data); close(); } catch (e) { if (e?.name !== "AbortError") info.textContent = "공유 창을 열지 못했어요. 복사하기를 눌러 주세요."; } };
+    const asFile = () => { if (!out) return; const f = fileOf(); if (files) return hand({ files: [f] }); const u = URL.createObjectURL(f), a = el("a"); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); info.textContent = "파일로 저장했어요."; };
+    // 짧으면 글로, 길면 파일로 넘긴다
+    const main = btn("sl-main sl-wide", can ? "다른 앱으로 보내기" : "파일로 저장", () => { if (!out) return; if (can && (out.text.length <= 20000 || !files)) return hand({ text: out.text }); return asFile(); }), file = btn("", "파일로 보내기", asFile), two = el("div", "sl-two"), copy = btn("", "복사하기", async () => {
+      if (!out) return; let ok = false; try { await navigator.clipboard.writeText(out.text); ok = true; } catch { const t = el("textarea"); t.value = out.text; t.style.cssText = "position:fixed;opacity:0"; ov.append(t); t.select(); try { ok = document.execCommand("copy"); } catch { /* 아래에서 알린다 */ } t.remove(); } copy.textContent = ok ? "복사했어요" : "복사하지 못했어요"; setTimeout(() => { copy.textContent = "복사하기"; }, 1800);
+    }); two.append(copy); if (can) two.append(file); info.setAttribute("role", "status");
+    const load = () => { out = null; main.disabled = copy.disabled = file.disabled = true; info.textContent = "불러오는 중이에요."; send({ type: "sl_out", chatId: id, n: deliver.n, bare: deliver.bare }); };
+    w.append(head("내보내기"), el("h2", "", "얼마나"), seg([["최근 10개", 10], ["최근 30개", 30], ["전부", 0]], "n"), el("h2", "", "무엇을"), seg([["이야기만", true], ["있는 그대로", false]], "bare"), info, main, two); show("out", "내보내기", w);
+    show.got = (m) => { if (sheet !== "out" || m.chatId !== id || m.n !== deliver.n || m.bare !== deliver.bare) return; const d = new Date(), title = [m.name, m.room && m.room !== m.name ? m.room : ""].filter(Boolean).join(" / "); out = { name: m.name, room: m.room, text: `${title}\n${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일, ${m.n ? `최근 ${m.items.length}개` : `전체 ${m.items.length}개`}\n\n${m.items.map((x) => `[${x.who}]${x.i ? ` #${x.i}` : ""}\n${x.text}`).join("\n\n")}\n` }; const none = !m.items.length; main.disabled = copy.disabled = file.disabled = none; if (none) out = null; info.textContent = none ? "내보낼 글이 없어요." : `메시지 ${m.items.length}개, ${out.text.length.toLocaleString("ko-KR")}자`; };
+    load();
   }
   function drawBox(b, chats = []) {
     if (!boxes) return; let icon = b?.icon || { k: "px", v: Object.keys(PX)[boxes.length % Object.keys(PX).length] }, mine = icon.k === "mine" ? icon.v : "";
@@ -407,11 +428,12 @@ export function setup(ctx) {
   offs.push(ctx.onBackendMessage((m) => {
     if (m?.type === "sl_home") { home = { rooms: Array.isArray(m.rooms) ? m.rooms : [], chars: Array.isArray(m.chars) ? m.chars : [] }; for (const r of home.rooms) if (r.line !== null) said.set(r.id, r.line); boxes = Array.isArray(m.boxes) ? m.boxes : null; homeError = ""; cover = m.cover || cover; draw(); }
     else if (m?.type === "sl_lines") heard(m.lines || {});
+    else if (m?.type === "sl_out") show.got?.(m);
     else if (m?.type === "sl_name") { const r = home?.rooms.find((x) => x.id === m.id); if (r) r.name = r.own = m.name; if (info?.chatId === m.id) { info.room = info.own = m.name; } if (m.id === chatId()) title.textContent = m.name; if (sheet === "name") close(); draw(); }
     else if (m?.type === "sl_boxes") { boxes = m.boxes; if (m.made) { open = m.made; tab = "chats"; find = false; } if (open && !boxes.some((b) => b.id === open)) open = ""; if (["box", "pick", "move"].includes(sheet)) close(); draw(); }
     else if (m?.type === "sl_cover") { cover = m.cover; sheetError = ""; draw(); if (sheet === "cover") drawCover(); }
     else if (m?.type === "sl_chat") { if (m.chatId !== chatId()) return; info = m; title.textContent = m.room || m.name; if (menuOpen) drawMenu(); }
-    else if (m?.type === "sl_error") { if (m.from === "sl_home") { homeError = m.message; sync(); } else if (m.from === "sl_cover") { sheetError = m.message; if (sheet === "cover") drawCover(); } else if (["sl_box", "sl_name"].includes(m.from)) { sheetError = m.message; const e = ov.querySelector(".sl-er"); if (e) e.textContent = m.message; } }
+    else if (m?.type === "sl_error") { if (m.from === "sl_home") { homeError = m.message; sync(); } else if (m.from === "sl_cover") { sheetError = m.message; if (sheet === "cover") drawCover(); } else if (["sl_box", "sl_name", "sl_out"].includes(m.from)) { sheetError = m.message; const e = ov.querySelector(".sl-er"); if (e) e.textContent = m.message; } }
   }));
   offs.push(ctx.permissions?.onChanged?.(() => { homeError = ""; if (page.isConnected) send({ type: "sl_home" }); })); sync();
   return () => { mo.disconnect(); hm.disconnect(); ro?.disconnect(); clearTimeout(queued); window.removeEventListener("keydown", key, true); for (const f of offs) { try { f?.(); } catch { /* 이미 정리됨 */ } } seen.disconnect(); more60.disconnect(); clearTimeout(asking); dock.remove(); for (const a of ["data-sl-chat", "data-sl-home", "data-sl-all", "data-sl-lib"]) html.removeAttribute(a); html.style.removeProperty("--sl-under"); html.style.removeProperty("--sl-solid"); ov.remove(); bar.remove(); more.remove(); page.remove(); };
