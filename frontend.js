@@ -155,6 +155,14 @@ html[data-sl-home][data-sl-all] .sl-home>*:not(.sl-back){display:none!important}
 html[data-sl-home][data-sl-all] .sl-home{padding:0}
 html[data-sl-home][data-sl-all] .sl-back{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 0 6px 4px;font-weight:600}
 
+/* 연결 목록의 남은 돈, 오늘, 이번 달: 글자 길이만큼 자리를 줘서 겹치지 않게 한다 */
+[class*="_creditsBar_"]{padding:2px 6px 12px 14px!important;align-items:center!important;flex-wrap:wrap;row-gap:8px!important}
+[class*="_creditsBar_"]>[class*="_creditCell_"]{flex:1 0 auto!important;gap:4px!important}
+[class*="_creditsBar_"]>[class*="_creditCell_"]+[class*="_creditCell_"]{padding-left:12px!important;margin-left:12px}
+[class*="_creditsBar_"] [class*="_creditLabel_"]{font-size:calc(11px*var(--lumiverse-font-scale,1))!important;letter-spacing:0!important}
+[class*="_creditsBar_"] [class*="_creditValue_"]{font-size:calc(13px*var(--lumiverse-font-scale,1))!important;letter-spacing:0!important}
+[class*="_creditsBar_"]>[class*="_creditsRefresh_"]{margin-left:2px!important;min-width:32px;min-height:36px;justify-content:center}
+@media (max-width:380px){[class*="_creditsBar_"]>[class*="_creditCell_"]+[class*="_creditCell_"]{padding-left:8px!important;margin-left:8px}[class*="_creditsBar_"] [class*="_creditValue_"]{font-size:calc(12px*var(--lumiverse-font-scale,1))!important}}
 /* 메뉴와 고르는 창 */
 .sl-ov{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(12,12,14,.42);padding-bottom:var(--app-keyboard-inset-bottom,0px)}
 .sl-menu{display:flex;flex-direction:column;width:min(460px,100%);max-height:min(800px,calc(100% - 40px));overflow:hidden;border-radius:30px;background:linear-gradient(var(--lumiverse-bg-elevated),var(--lumiverse-bg-elevated)),var(--sl-page)}
