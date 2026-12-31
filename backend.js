@@ -1,5 +1,6 @@
 // 화면 꾸미기: 화면에 보여 줄 이름, 마지막 대사, 사진만 읽는다. 대화 내용과 캐릭터는 바꾸지 않는다.
-// 바꾸는 것은 둘뿐: ‘이름 바꾸기’를 눌러 저장한 방의 이름, 그리고 한 번 더 물어본 뒤 ‘삭제’를 누른 방.
+// 바꾸는 것은 셋뿐: ‘이름 바꾸기’를 눌러 저장한 방의 이름, 한 번 더 물어본 뒤 ‘삭제’를 누른 방,
+// 그리고 ‘내 맘대로 시작’을 고른 새 방의 첫인사. 첫인사 말고 다른 글이 하나라도 있는 방은 건드리지 않는다.
 // 보관함은 어떤 대화가 어느 묶음에 있는지만 이 확장의 저장소(boxes.json)에 적는다.
 const COVER = "cover.json", BOXES = "boxes.json", MAX = 3000000, PIC = 400000, PAGE = 200, MOST = 1000;
 export function snippet(raw, bare = false) {
@@ -87,6 +88,8 @@ async function boxes(userId) {
 }
 const turns = new Map();
 const inTurn = (userId, fn) => { const p = (turns.get(userId) || Promise.resolve()).catch(() => {}).then(fn); turns.set(userId, p); return p; };
+// 아직 첫인사뿐인 방이면 그 첫인사를, 비어 있으면 null을, 이야기가 시작된 방이면 undefined를 준다
+async function opening(chatId) { const l = await spindle.chat.getMessages(chatId, { tail: 3, light: true }); return !l?.length ? null : l.length === 1 && l[0].role === "assistant" ? l[0] : undefined; }
 async function handle(m, userId) {
   const send = (x) => spindle.sendToFrontend(x, userId);
   if (m.type === "sl_home") return send({ type: "sl_home", cover: await soft(() => cover(userId), { kind: "cake", pos: 50 }), boxes: await soft(() => boxes(userId), null), ...(await everything(userId)) });
@@ -95,6 +98,13 @@ async function handle(m, userId) {
     const id = String(m.chatId || ""), name = text(m.name, 80); if (!name) throw new Error("방 이름을 적어 주세요."); if (!(await spindle.chats.get(id, userId))) throw new Error("이 방을 찾지 못했어요.");
     await spindle.chats.update(id, { name }, userId); return send({ type: "sl_name", id, name });
   }
+  if (m.type === "sl_free") return inTurn(userId, async () => {
+    const id = String(m.chatId || ""), text = String(m.text || "").replace(/\r/g, "").trim().slice(0, 20000); if (!(await spindle.chats.get(id, userId))) throw new Error("이 방을 찾지 못했어요.");
+    const first = await opening(id); if (first === undefined) throw new Error("이미 이야기가 시작된 방이에요. 새 대화를 열어 주세요.");
+    if (m.how === "write") { if (!text) throw new Error("첫 장면을 적어 주세요."); if (first) await spindle.chat.updateMessage(id, first.id, { content: text }); else await spindle.chat.appendMessage(id, { role: "assistant", content: text }); }
+    else if (first) await spindle.chat.deleteMessage(id, first.id);
+    return send({ type: "sl_free", chatId: id, how: m.how });
+  });
   if (m.type === "sl_out") {
     const id = String(m.chatId || ""), n = [10, 30].includes(m.n) ? m.n : 0, c = await spindle.chats.get(id, userId); if (!c) throw new Error("이 방을 찾지 못했어요.");
     const p = await soft(() => person(c.character_id, userId), null), list = await spindle.chat.getMessages(id, n ? { tail: Math.min(1000, n + 20), light: true, includeExtra: false } : { light: true, includeExtra: false });
@@ -111,7 +121,7 @@ async function handle(m, userId) {
   if (m.type === "sl_chat") {
     const c = m.chatId ? await soft(() => spindle.chats.get(String(m.chatId), userId), null) : null, p = c ? await soft(() => person(c.character_id, userId), null) : null;
     const me = await soft(() => spindle.personas.getActive(userId), null), a = await soft(() => spindle.presets.getActive(m.chatId ? String(m.chatId) : undefined, userId), null), preset = a?.preset_id ? await soft(() => spindle.presets.get(a.preset_id, userId), null) : null;
-    return send({ type: "sl_chat", chatId: m.chatId || "", name: c ? (isGroup(c) ? c.name : p?.name) || c.name || "" : "", room: c ? (dated(c.name) ? p?.name : c.name) || c.name || p?.name || "" : "", own: c?.name || "", avatar: p?.avatar || "", me: me?.name || "", preset: preset?.name || "" });
+    return send({ type: "sl_chat", chatId: m.chatId || "", name: c ? (isGroup(c) ? c.name : p?.name) || c.name || "" : "", room: c ? (dated(c.name) ? p?.name : c.name) || c.name || p?.name || "" : "", own: c?.name || "", fresh: c ? (await soft(() => opening(c.id), undefined)) !== undefined : false, avatar: p?.avatar || "", me: me?.name || "", preset: preset?.name || "" });
   }
   if (m.type === "sl_cover") {
     const now = await soft(() => cover(userId), { kind: "cake", pos: 50 }), next = { kind: ["cake", "art", "mine"].includes(m.kind) ? m.kind : now.kind, pos: Number.isFinite(m.pos) ? Math.max(0, Math.min(100, m.pos)) : now.pos, data: now.data };

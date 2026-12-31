@@ -35,7 +35,7 @@ html[data-sl-chat] [data-component="InputArea"]{--sl-b:40px;left:14px!important;
 html[data-sl-chat][data-chat-bg] [data-component="InputArea"]{box-shadow:0 4px 20px rgba(0,0,0,.16)!important}
 html[data-sl-chat]:not([data-chat-bg]) [data-component="InputArea"]::after{content:"";position:absolute;left:-14px;right:-14px;top:calc(100% + 1px);height:80px;background:var(--sl-under,transparent);pointer-events:none}
 html[data-sl-chat] [data-component="InputArea"]>[class*="_inputRow_"]{position:static!important;order:1;gap:2px!important;align-items:flex-start!important}
-html[data-sl-chat] [data-component="InputArea"]>[class*="_actionBar_"]{order:2;flex-wrap:nowrap!important;gap:2px!important;min-height:42px;padding:0!important;margin:0 48px 0 var(--sl-left,0px)!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html[data-sl-chat] [data-component="InputArea"]>[class*="_actionBar_"]{order:2;flex-wrap:nowrap!important;gap:2px!important;min-height:42px;padding:0!important;margin:0 48px 0 0!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 html[data-sl-chat] [data-component="InputArea"] [class*="_actionBar_"]::-webkit-scrollbar{display:none}
 html[data-sl-chat] [data-component="InputArea"] [class*="_inputWrapper_"]{order:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:0!important}
 html[data-sl-chat] [data-component="InputArea"] textarea,html[data-sl-chat] [data-component="InputArea"] [class*="_textareaMirror_"]{padding-left:11px!important}
@@ -45,13 +45,15 @@ html[data-sl-chat] [class*="_portraitTab_"]:not([class*="_portraitTabActive_"]){
 html[data-sl-chat] [data-component="InputArea"] [class*="_attachBtn_"]{order:2;width:40px!important;height:40px!important;border-radius:50%!important;color:var(--sl-s)!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_attachBtn_"] svg{width:20px;height:20px}
 html[data-sl-chat] [data-component="InputArea"] [data-spindle-mount="chat_input_tools_right"]{order:3}
-html[data-sl-chat] [data-component="InputArea"] [data-spindle-mount="chat_input_tools_left"]{position:absolute!important;top:auto!important;right:auto!important;left:9px!important;bottom:10px!important;max-width:none!important;height:var(--sl-b);align-items:center!important;gap:2px;overflow:visible!important}
-html[data-sl-chat] [data-component="InputArea"] [data-spindle-mount="chat_input_tools_left"]>*{display:flex;gap:2px}
+html[data-sl-chat] [data-component="InputArea"] [data-spindle-mount="chat_input_tools_left"]{position:absolute!important;top:auto!important;right:auto!important;left:9px!important;bottom:calc(10px + (40px - var(--sl-b,40px))/2)!important;max-width:none!important;height:var(--sl-b);align-items:center!important;gap:2px;overflow:visible!important}
+html[data-sl-chat] [data-component="InputArea"] [data-spindle-mount="chat_input_tools_left"]>*{display:contents}
+html[data-sl-chat] [data-component="InputArea"] [data-spindle-mount="chat_input_tools_left"] button{position:absolute!important;top:0!important;left:var(--sl-x,0px)!important}
+html[data-sl-chat] [data-component="InputArea"] [data-composer-action="persona"] [class*="_actionBtn_"]{margin-left:var(--sl-mp,0px)!important}
 html[data-sl-chat] [data-component="InputArea"] :is([data-spindle-mount="chat_input_tools_left"] button,[class*="_actionBtn_"],.sl-more){flex:0 0 var(--sl-b)!important;width:var(--sl-b)!important;min-width:0!important;height:var(--sl-b)!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;color:var(--sl-s)!important;display:grid;place-items:center}
 html[data-sl-chat] [data-component="InputArea"] :is([data-spindle-mount="chat_input_tools_left"] button,[class*="_actionBtn_"],.sl-more) svg{width:20px!important;height:20px!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_actionBtn_"]:is([class*="_actionBtnActive_"],[class*="_actionBtnHasSelection_"]){background:color-mix(in srgb,var(--sl-a) 17%,transparent)!important;color:var(--lumiverse-primary-text,var(--sl-a))!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_actionBtn_"] [class*="_badge_"],html[data-sl-chat] [data-component="InputArea"] [class*="_actionDivider_"]{display:none!important}
-html[data-sl-chat] [data-component="InputArea"] [class*="_actionBar_"]>[data-composer-action]:not(:is([data-composer-action="home"],[data-composer-action="regen"],[data-composer-action="persona"])),html[data-sl-chat] [data-component="InputArea"] [data-composer-pinned="customize"]{display:none!important}
+html[data-sl-chat] [data-component="InputArea"] [class*="_actionBar_"]>[data-composer-action]:not(:is([data-composer-action="regen"],[data-composer-action="persona"])),html[data-sl-chat] [data-component="InputArea"] [data-composer-pinned="customize"]{display:none!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_sendBtnShell_"][class*="_sendBtnShell_"]{position:absolute!important;top:auto!important;left:auto!important;right:9px!important;bottom:9px!important;width:42px!important;height:42px!important;min-height:0!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_sendBtn_"]{width:42px!important;height:42px!important;border-radius:50%!important}
 html[data-sl-chat] [data-component="InputArea"] [class*="_sendBtn_"]:not([class*="_sendBtnStop_"]){background:var(--sl-a)!important;color:var(--sl-on)!important}
@@ -120,6 +122,13 @@ html[data-theme-mode=dark] .sl i:has(>.sl-px),html[data-theme-mode=dark] .sl-ics
 .sl-gone{margin:4px 8px 16px;padding:0;list-style:none;font-size:14px;line-height:1.7}
 .sl-gone li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sl .sl-say+.sl-er:not(:empty){margin:0 8px 14px;font-weight:600}
+.sl-freeb{display:flex;justify-content:center;padding:2px 12px 10px}
+.sl-freeb[hidden]{display:none!important}
+.sl-freeb button{display:inline-flex!important;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px!important;border-radius:22px!important;background:var(--sl-chip)!important;font-size:14px;font-weight:600;color:var(--sl-t)}
+.sl-freeb svg{width:18px;height:18px;color:var(--sl-a)}
+.sl .sl-ta{display:block;width:100%;min-height:148px;padding:14px 16px;resize:none;border:1px solid var(--sl-l);border-radius:20px;background:var(--sl-card);color:var(--sl-t);font:16px/1.55 inherit;font-family:inherit;outline:0}
+.sl .sl-ta:focus{border-color:var(--sl-a)}
+.sl .sl-main:disabled{opacity:.45}
 .sl-sheet .sl-say{margin:0 8px 14px;font-size:13.5px;color:var(--sl-s)}
 .sl .sl-in{display:block;width:100%;height:46px;margin:0;padding:0 18px;border:1px solid var(--sl-l);border-radius:23px;outline:0;background:var(--sl-card);color:var(--sl-t);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
 .sl .sl-in:focus{border-color:var(--sl-a)}
@@ -268,12 +277,12 @@ export function setup(ctx) {
   // ===== 입력창의 ⋯ =====
   function openMore() {
     const area = document.querySelector('[data-component="InputArea"]'), items = []; if (!area) return;
-    for (const u of area.querySelectorAll('[class*="_actionBar_"]>[data-composer-action]')) { if (["home", "regen", "persona"].includes(u.dataset.composerAction)) continue; const b = u.querySelector("button"); if (b && !b.disabled) items.push({ b, extras: u.dataset.composerAction === "extras" }); }
+    for (const u of area.querySelectorAll('[class*="_actionBar_"]>[data-composer-action]')) { if (["regen", "persona"].includes(u.dataset.composerAction)) continue; const b = u.querySelector("button"); if (b && !b.disabled) items.push({ b, extras: u.dataset.composerAction === "extras", home: u.dataset.composerAction === "home" }); }
     const gear = area.querySelector('[data-composer-pinned="customize"]'), seen = new Set(), g = el("div", "sl-g");
     const put = (name, icon, run) => { if (!name || seen.has(name)) return; seen.add(name); g.append(circle({ name, icon, run })); };
     const short = (b) => (b.getAttribute("aria-label") || b.title || "").replace(/\s*[(:（].*$/, "").trim();
     { const id = chatId(); if (id) { const x = circle({ name: "내보내기", glyph: "out", run: () => drawOut(id) }); seen.add("내보내기"); g.append(x); } }
-    for (const { b, extras } of items) put(extras ? "더 많은 기능" : short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
+    for (const { b, extras, home: first } of items) put(first ? "첫 화면" : extras ? "더 많은 기능" : short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
     for (const b of document.querySelectorAll('[class*="_nativeDockActions_"] button')) if (!b.disabled) put(short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
     const face2 = document.querySelector('[data-component="ChatView"] [class*="_portraitTab_"]'); if (face2) put("스토리 사진", face2.querySelector("svg")?.cloneNode(true), () => face2.click());
     if (gear) put("입력창 버튼 순서", gear.querySelector("svg")?.cloneNode(true), () => gear.click());
@@ -286,9 +295,13 @@ export function setup(ctx) {
   const solid = (n) => { for (; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor, m = /rgba?\(([^)]+)\)/.exec(c); if (/^color\(/.test(c) || (m && (m[1].split(/[ ,/]+/).filter(Boolean)[3] ?? "1") === "1")) return c; } return "transparent"; };
   let ro = null, area = null;
   function fit() {
-    if (!area?.isConnected) return; const left = area.querySelector('[data-spindle-mount="chat_input_tools_left"]'), tools = left ? [...left.querySelectorAll("button")].filter((b) => b.offsetParent !== null || b.getClientRects().length).length : 0;
-    const acts = ["home", "regen", "persona"].filter((id) => area.querySelector(`[data-composer-action="${id}"] button`)).length + 1, room = area.clientWidth - 18 - 48, b = Math.max(30, Math.min(40, Math.floor(room / Math.max(1, tools + acts)) - 2));
-    const set = (k, v) => { if (area.style.getPropertyValue(k) !== v) area.style.setProperty(k, v); }; set("--sl-b", `${b}px`); set("--sl-left", `${tools * (b + 2)}px`); const u = solid(area.parentElement); if (html.style.getPropertyValue("--sl-under") !== u) { html.style.setProperty("--sl-under", u); if (u !== "transparent") html.style.setProperty("--sl-solid", u); }
+    if (!area?.isConnected) return; const left = area.querySelector('[data-spindle-mount="chat_input_tools_left"]'), tools = left ? [...left.querySelectorAll("button")].filter((b) => b.getClientRects().length) : [];
+    // 버튼 자리: 다시 받기, 단축어, 폰, 페르소나, 더 보기, (다른 확장), 기억. 답장을 받는 동안 다시 받기가 사라져도 자리는 비워 둔다
+    const by = (re) => tools.find((b) => re.test(b.getAttribute("aria-label") || b.title || "")), slash = by(/단축어/), phone = by(/^폰/), mem = by(/^기억/), rest = tools.filter((b) => b !== slash && b !== phone && b !== mem);
+    const native = (id) => !!area.querySelector(`[data-composer-action="${id}"] button`), line = ["regen", slash, phone, "persona", "more", ...rest, mem].filter(Boolean), room = area.clientWidth - 18 - 48, b = Math.max(30, Math.min(40, Math.floor(room / line.length) - 2)), w = b + 2;
+    const set = (k, v, n = area) => { if (n.style.getPropertyValue(k) !== v) n.style.setProperty(k, v); }; set("--sl-b", `${b}px`);
+    let used = 0; line.forEach((x, i) => { if (typeof x !== "string") { set("--sl-x", `${i * w}px`, x); return; } if (x !== "more" && !native(x)) return; const gap = `${(i - used) * w}px`; if (x === "persona") set("--sl-mp", gap); if (x === "more") set("margin-left", gap, moreRoot); used = i + 1; });
+    const u = solid(area.parentElement); if (html.style.getPropertyValue("--sl-under") !== u) { html.style.setProperty("--sl-under", u); if (u !== "transparent") html.style.setProperty("--sl-solid", u); }
   }
 
   // ===== 첫 화면 =====
@@ -407,6 +420,24 @@ export function setup(ctx) {
     const w = el("div", "sl-sheet"), name = el("input", "sl-in"), e = oops(), save = btn("sl-main sl-wide", "저장", () => { if (!name.value.trim()) { e.textContent = "방 이름을 적어 주세요."; name.focus(); return; } e.textContent = ""; send({ type: "sl_name", chatId: r.id, name: name.value }); });
     name.placeholder = "방 이름"; name.maxLength = 80; name.value = r.own && r.own !== r.name ? "" : r.name; name.setAttribute("aria-label", "방 이름"); name.addEventListener("keydown", (k) => { if (k.key === "Enter" && !k.isComposing) { k.preventDefault(); save.click(); } }); w.append(head("이름 바꾸기"), name, e, save); show("name", "이름 바꾸기", w); name.focus();
   }
+  // ===== 내 맘대로 시작 =====
+  // 새 방의 첫인사를 내가 쓴 장면으로 바꾸거나, 첫인사를 빼고 시작한다. 모든 스토리에서 된다
+  let draft = "", wantFree = 0, freeing = null;
+  function drawFree(id = chatId()) {
+    if (!id) return; const w = el("div", "sl-sheet"), ta = el("textarea", "sl-ta"), e = oops(), go = (how) => { e.textContent = ""; for (const b of all) b.disabled = true; freeing = { id, how, text: ta.value.trim() }; send({ type: "sl_free", chatId: id, how, text: freeing.text }); };
+    const ai = btn("sl-main sl-wide", "AI가 첫 장면 써 주기", () => go("ai")), mine = btn("", "이 글 그대로 쓰기", () => go("write")), bare = btn("", "빈 방으로 시작", () => go("clear")), two = el("div", "sl-two"), all = [ai, mine, bare], can = () => { ai.disabled = mine.disabled = !ta.value.trim(); bare.disabled = false; };
+    ta.placeholder = "어디서, 누구랑, 어떤 상황인지 편하게 적어 주세요.\n예: 비 오는 금요일 밤, 문 닫기 직전의 바. 내가 젖은 채로 들어온다."; ta.value = draft; ta.setAttribute("aria-label", "첫 장면"); ta.addEventListener("input", () => { draft = ta.value; can(); });
+    two.append(mine, bare); w.append(head("내 맘대로 시작"), ta, e, ai, two); show("free", "내 맘대로 시작", w); show.can = can; can(); ta.focus({ preventScroll: true });
+  }
+  const freeBar = el("div", "sl sl-freeb"), freeBtn = btn("", undefined, () => drawFree()); freeBtn.innerHTML = svg("pen"); freeBtn.append("첫 장면 내 맘대로 쓰기"); freeBar.append(freeBtn); freeBar.hidden = true; ctx.ui.mount("chat_composer_above").append(freeBar); offs.push(() => freeBar.remove());
+  const isFresh = () => { const id = chatId(); return !!id && info?.chatId === id && info.fresh === true && document.querySelectorAll('[data-component="ChatView"] [data-message-index]').length < 2; };
+  // 루미버스의 ‘첫인사 선택’ 창 맨 아래에도 한 칸 넣는다
+  function picker() {
+    const inChat = !!document.querySelector('[data-component="ChatView"]'), show2 = !freeBar.isConnected || isFresh(); if (freeBar.hidden === isFresh()) freeBar.hidden = !isFresh();
+    const p = document.querySelector('button[class*="_card_"] > [class*="_cardPreview_"]'), one = p?.parentElement, list = one?.parentElement; if (!list || list.querySelector("[data-sl-free]") || ![...list.children].every((n) => n.querySelector('[class*="_cardPreview_"]')) || (inChat && !show2)) return;
+    const b = el("button", one.className.split(" ").filter((c) => !/Active/.test(c)).join(" ")), h = el("div", one.querySelector('[class*="_cardHeader_"]')?.className || ""); b.type = "button"; b.setAttribute("data-sl-free", ""); h.append(el("span", one.querySelector('[class*="_cardLabel_"]')?.className || "", "내 맘대로 시작")); b.append(h, el("div", p.className, "첫 장면을 내가 정해요. 상황만 적으면 AI가 써 주기도 해요."));
+    b.addEventListener("click", () => { if (inChat) { const x = list.parentElement?.querySelector('[class*="_closeBtnPos_"]'); x?.click(); setTimeout(() => drawFree(), 60); return; } wantFree = Date.now(); one.click(); }); list.append(b);
+  }
   // ===== 내보내기 =====
   // 글은 창을 열 때 미리 받아 둔다. 아이폰은 누른 그 순간에만 공유 창을 열 수 있다
   let out = null; const deliver = { n: 10, bare: true };
@@ -466,6 +497,7 @@ export function setup(ctx) {
   function relabel(a = CHR, b = STR) { for (const t of document.querySelectorAll(`${DRAWER} button[data-tab-id="characters"]`)) { if (t.title === a) t.title = b; for (const n of t.querySelectorAll("span")) said2(n, a, b); } for (const h of document.querySelectorAll(`${DRAWER} h2`)) said2(h, a, b); }
   offs.push(() => relabel(STR, CHR));
   function sync() {
+    picker();
     seenBar = bar.isConnected; seenPage = page.isConnected; relabel();
     const inChat = bar.isConnected && !!document.querySelector('[data-component="ChatView"]'), land = document.querySelector('[data-component="LandingPage"]'), atHome = page.isConnected && !!land;
     const flag = (k, on) => { if (html.hasAttribute(k) !== on) html.toggleAttribute(k, on); }, lib = !inChat && !atHome && /^\/characters(\/|$)/.test(location.pathname); flag("data-sl-chat", inChat); const showHome = atHome && !!home && !homeError; flag("data-sl-home", showHome); flag("data-sl-lib", lib);
@@ -481,12 +513,16 @@ export function setup(ctx) {
     if (m?.type === "sl_home") { home = { rooms: Array.isArray(m.rooms) ? m.rooms : [], chars: Array.isArray(m.chars) ? m.chars : [] }; for (const r of home.rooms) if (r.line !== null) said.set(r.id, r.line); boxes = Array.isArray(m.boxes) ? m.boxes : null; homeError = ""; cover = m.cover || cover; draw(); }
     else if (m?.type === "sl_lines") heard(m.lines || {});
     else if (m?.type === "sl_out") show.got?.(m);
+    else if (m?.type === "sl_free") {
+      if (freeing?.id !== m.chatId) return; const f = freeing; freeing = null; draft = ""; if (sheet === "free") close(); if (m.chatId !== chatId()) return;
+      if (f.how === "ai") { ctx.composer?.setText?.(`[첫 장면 설정]\n${f.text}\n\n이 상황으로 첫 장면을 시작해 줘.`); ctx.composer?.focus?.(); } else if (f.how === "clear") ctx.composer?.focus?.(); send({ type: "sl_chat", chatId: m.chatId });
+    }
     else if (m?.type === "sl_name") { const r = home?.rooms.find((x) => x.id === m.id); if (r) r.name = r.own = m.name; if (info?.chatId === m.id) { info.room = info.own = m.name; } if (m.id === chatId()) title.textContent = m.name; if (sheet === "name") close(); draw(); }
     else if (m?.type === "sl_boxes") { boxes = m.boxes; if (m.made) { open = m.made; tab = "chats"; find = false; } if (open && !boxes.some((b) => b.id === open)) open = ""; if (["box", "pick", "move", "to"].includes(sheet)) close(); draw(); }
     else if (m?.type === "sl_gone") { const g = new Set(m.ids); if (home) home.rooms = home.rooms.filter((r) => !g.has(r.id)); if (Array.isArray(m.boxes)) boxes = m.boxes; if (sheet === "gone") { if (m.left) { show.rest?.(g); const e = ov.querySelector(".sl-er"); if (e) e.textContent = `이 ${m.left}개는 지우지 못했어요. 잠시 뒤에 다시 해 주세요.`; } else close(); } draw(); send({ type: "sl_home" }); }
     else if (m?.type === "sl_cover") { cover = m.cover; sheetError = ""; draw(); if (sheet === "cover") drawCover(); }
-    else if (m?.type === "sl_chat") { if (m.chatId !== chatId()) return; info = m; title.textContent = m.room || m.name; if (menuOpen) drawMenu(); }
-    else if (m?.type === "sl_error") { if (m.from === "sl_home") { homeError = m.message; sync(); } else if (m.from === "sl_cover") { sheetError = m.message; if (sheet === "cover") drawCover(); } else if (["sl_box", "sl_name", "sl_out", "sl_del"].includes(m.from)) { sheetError = m.message; if (m.from === "sl_del") show.free?.(); const e = ov.querySelector(".sl-er"); if (e) e.textContent = m.message; } }
+    else if (m?.type === "sl_chat") { if (m.chatId !== chatId()) return; info = m; title.textContent = m.room || m.name; picker(); if (wantFree) { const ok = Date.now() - wantFree < 60000 && m.fresh; wantFree = 0; if (ok) drawFree(m.chatId); } if (menuOpen) drawMenu(); }
+    else if (m?.type === "sl_error") { if (m.from === "sl_home") { homeError = m.message; sync(); } else if (m.from === "sl_cover") { sheetError = m.message; if (sheet === "cover") drawCover(); } else if (["sl_box", "sl_name", "sl_out", "sl_del", "sl_free"].includes(m.from)) { sheetError = m.message; if (m.from === "sl_del") show.free?.(); if (m.from === "sl_free") { freeing = null; show.can?.(); } const e = ov.querySelector(".sl-er"); if (e) e.textContent = m.message; } }
   }));
   offs.push(ctx.permissions?.onChanged?.(() => { homeError = ""; if (page.isConnected) send({ type: "sl_home" }); })); sync();
   return () => { mo.disconnect(); hm.disconnect(); ro?.disconnect(); clearTimeout(queued); window.removeEventListener("keydown", key, true); for (const f of offs) { try { f?.(); } catch { /* 이미 정리됨 */ } } seen.disconnect(); more60.disconnect(); clearTimeout(asking); dock.remove(); for (const a of ["data-sl-chat", "data-sl-home", "data-sl-all", "data-sl-lib"]) html.removeAttribute(a); html.style.removeProperty("--sl-under"); html.style.removeProperty("--sl-solid"); ov.remove(); bar.remove(); more.remove(); page.remove(); };
