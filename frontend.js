@@ -146,6 +146,15 @@ html:is([data-sl-lib],[data-sl-all]) .sl-dock::before{display:none}
 .sl .sl-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:11px;line-height:1.2;color:var(--sl-s)}
 .sl .sl-nav button[aria-current]{background:color-mix(in srgb,var(--sl-a) 16%,transparent);color:var(--lumiverse-primary-text,var(--sl-a));font-weight:650}
 html[data-sl-lib] [class*="_main_"] [class*="_browser_"]{padding-bottom:96px!important;box-sizing:border-box}
+/* 스토리 소개: 표지는 작게 다 보이고, 이름과 버튼은 그 밑에 놓는다 */
+[class*="_profileShell_"]{box-sizing:border-box;width:100%;max-width:560px;margin:0 auto!important}
+html[data-sl-lib] [class*="_main_"]>.lumiverse-panel-enter:has(>[class*="_profileShell_"]){height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html[data-sl-lib] [class*="_main_"] [class*="_profileShell_"]{flex:none!important;height:auto!important;padding:12px 16px calc(116px + env(safe-area-inset-bottom,0px))}
+html[data-sl-lib] [class*="_main_"] [class*="_profileShell_"] [class*="_viewTabs_"]{background:var(--sl-page)!important}
+[class*="_profileShell_"] [class*="_viewTabs_"]::after{display:none!important}
+[class*="_profileShell_"] [class*="_heroImage_"]{width:148px!important;margin:14px auto 0;border-radius:20px;-webkit-mask-image:none!important;mask-image:none!important;background:var(--sl-chip)}
+[class*="_profileShell_"] [class*="_heroMeta_"]{margin-top:0!important;padding-top:14px!important;--hero-contrast-shifted:var(--sl-t)!important;--hero-contrast-muted-shifted:var(--sl-s)!important;--hero-contrast-name-shifted:var(--sl-t)!important;--hero-name-scrim:transparent!important;--hero-text-scrim:transparent!important;--hero-ambient:none!important}
+[class*="_profileShell_"] [class*="_heroMeta_"] h2{font-size:17px!important;font-weight:650!important}
 .sl .sl-allb{display:block;width:100%;min-height:46px;margin-top:10px;border-radius:23px;text-align:center;font-weight:600;color:var(--sl-s)}
 .sl .sl-fab{position:absolute;right:max(22px,calc(50vw - 288px));bottom:calc(86px + max(env(safe-area-inset-bottom,0px) - 12px,0px));display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--sl-a);color:var(--sl-on);box-shadow:0 6px 18px color-mix(in srgb,var(--sl-a) 28%,transparent)}
 .sl-fab svg{width:25px;height:25px}
