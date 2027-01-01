@@ -316,10 +316,6 @@ export function setup(ctx) {
     put("Mood", "m", MOODS.filter((t) => t[8] !== "book"), true); put("Book", "b", MOODS.filter((t) => t[8] === "book"), true); put("Color", "c", TONES, false);
     const o = btn("sl-to", "원래 테마", () => { dye(""); after(); }); o.setAttribute("aria-pressed", String(!tone)); w.append(o);
   }
-  function openTone() {
-    const y = ov.querySelector(".sl-sheet")?.scrollTop || 0; sheet = "tone"; const w = el("div", "sl-sheet"); w.append(head("화면 테마")); tiles(w, openTone);
-    ov.hidden = false; ov.setAttribute("aria-label", "화면 테마"); ov.replaceChildren(w); w.scrollTop = y;
-  }
   // 루미버스 `테마` 탭: `내 테마` 바로 위에 같은 것을 놓는다. 원래 있던 테마를 누르면 이쪽은 꺼진다
   const rack = el("section", "sl sl-th"), stock = () => { rack.dataset.on = tone || "-"; rack.replaceChildren(); tiles(rack, stock); };
   function inThemeTab() {
@@ -337,7 +333,6 @@ export function setup(ctx) {
     const put = (name, icon, run) => { if (!name || seen.has(name)) return; seen.add(name); g.append(circle({ name, icon, run })); };
     const short = (b) => (b.getAttribute("aria-label") || b.title || "").replace(/\s*[(:（].*$/, "").trim();
     { const id = chatId(); if (id) { const x = circle({ name: "내보내기", glyph: "out", run: () => drawOut(id) }); seen.add("내보내기"); g.append(x); } }
-    { const x = circle({ name: "화면 테마", glyph: "drop", run: () => openTone() }); seen.add("화면 테마"); g.append(x); }
     for (const { b, extras, home: first } of items) put(first ? "첫 화면" : extras ? "더 많은 기능" : short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
     for (const b of document.querySelectorAll('[class*="_nativeDockActions_"] button')) if (!b.disabled) put(short(b), b.querySelector("svg")?.cloneNode(true), () => b.click());
     const face2 = document.querySelector('[data-component="ChatView"] [class*="_portraitTab_"]'); if (face2) put("스토리 사진", face2.querySelector("svg")?.cloneNode(true), () => face2.click());
