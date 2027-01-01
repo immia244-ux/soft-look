@@ -588,7 +588,7 @@ export function setup(ctx) {
     }); two.append(copy); if (can) two.append(file); info.setAttribute("role", "status");
     const load = () => { out = null; main.disabled = copy.disabled = file.disabled = true; info.textContent = "불러오는 중이에요."; send({ type: "sl_out", chatId: id, n: deliver.n, bare: deliver.bare }); };
     w.append(head("내보내기"), el("h2", "", "얼마나"), seg([["최근 10개", 10], ["최근 30개", 30], ["전부", 0]], "n"), el("h2", "", "무엇을"), seg([["이야기만", true], ["있는 그대로", false]], "bare"), info, main, two); show("out", "내보내기", w);
-    show.got = (m) => { if (sheet !== "out" || m.chatId !== id || m.n !== deliver.n || m.bare !== deliver.bare) return; const d = new Date(), title = [m.name, m.room && m.room !== m.name ? m.room : ""].filter(Boolean).join(" / "); out = { name: m.name, room: m.room, text: `${title}\n${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일, ${m.n ? `최근 ${m.items.length}개` : `전체 ${m.items.length}개`}\n\n${m.items.map((x) => `[${x.who}]${x.i ? ` ${x.i}턴` : ""}\n${x.text}`).join("\n\n")}\n` }; const none = !m.items.length; main.disabled = copy.disabled = file.disabled = none; if (none) out = null; info.textContent = none ? "내보낼 글이 없어요." : `메시지 ${m.items.length}개, ${out.text.length.toLocaleString("ko-KR")}자`; };
+    show.got = (m) => { if (sheet !== "out" || m.chatId !== id || m.n !== deliver.n || m.bare !== deliver.bare) return; const d = new Date(), title = [m.name, m.room && m.room !== m.name ? m.room : ""].filter(Boolean).join(" / "); out = { name: m.name, room: m.room, text: `${title}\n${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일, ${m.n ? `최근 ${m.items.length}개` : `전체 ${m.items.length}개`}\n\n${m.items.map((x) => `[${x.who}]${x.i ? ` T-${x.i}` : ""}\n${x.text}`).join("\n\n")}\n` }; const none = !m.items.length; main.disabled = copy.disabled = file.disabled = none; if (none) out = null; info.textContent = none ? "내보낼 글이 없어요." : `메시지 ${m.items.length}개, ${out.text.length.toLocaleString("ko-KR")}자`; };
     load();
   }
   function drawBox(b, chats = []) {
@@ -677,7 +677,7 @@ export function setup(ctx) {
   offs.push(() => { window.removeEventListener("keydown", escTop, true); narrow.removeEventListener("change", syncTop); dm.remove(); for (const k of ["data-sl-top", "data-sl-tab", "data-sl-dm"]) html.removeAttribute(k); });
 
   // ===== 턴 번호 =====
-  // 루미버스는 내 글과 답장을 따로 세어 #47, #48로 적는다. 글자는 그대로 두고, 그 자리에 24턴처럼 보이게만 바꾼다
+  // 루미버스는 내 글과 답장을 따로 세어 #47, #48로 적는다. 글자는 그대로 두고, 그 자리에 T-24처럼 보이게만 바꾼다
   let turns = null, turnAsk = 0;
   const askTurns = (id) => { clearTimeout(turnAsk); turnAsk = setTimeout(() => send({ type: "sl_turns", chatId: id }), 250); };
   function count() {
@@ -685,7 +685,7 @@ export function setup(ctx) {
     let past = -1;
     for (const row of document.querySelectorAll('[data-component="ChatView"] [data-message-index]')) for (const pill of row.querySelectorAll('[class*="_metaPill_"]')) {
       const s = pill.firstElementChild, k = /^#(\d+)$/.exec(s?.textContent || ""); if (!k) continue; const i = Number(k[1]); if (i > turns.end) past = Math.max(past, i);
-      let n = 0; while (n < turns.at.length && turns.at[n] <= i) n++; if (i > turns.end && row.querySelector('[class*="_user_"]')) n++; const label = `${n || 1}턴`; if (!s.style.getPropertyValue("--sl-turn-size")) s.style.setProperty("--sl-turn-size", getComputedStyle(pill).fontSize); if (s.getAttribute("data-sl-turn") !== label) s.setAttribute("data-sl-turn", label);
+      let n = 0; while (n < turns.at.length && turns.at[n] <= i) n++; if (i > turns.end && row.querySelector('[class*="_user_"]')) n++; const label = `T-${n || 1}`; if (!s.style.getPropertyValue("--sl-turn-size")) s.style.setProperty("--sl-turn-size", getComputedStyle(pill).fontSize); if (s.getAttribute("data-sl-turn") !== label) s.setAttribute("data-sl-turn", label);
     }
     if (past > turns.end && turns.past !== past) { turns.past = past; askTurns(id); }
   }
