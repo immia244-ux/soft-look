@@ -247,9 +247,55 @@ const pixel = (name) => {
   return `<svg class="sl-px" viewBox="0 0 ${d} ${d}" aria-hidden="true">${Object.entries(by).map(([c, p]) => `<path fill="${PAL[c]}" d="${p}"/>`).join("")}</svg>`;
 };
 const FIRST = ["characters", "personas", "loom", "lorebook", "@memory", "connections", "presets", "theme", "imagegen", "spindle", "@settings"];
+const TOP_CSS = `/* 메뉴 창 윗부분을 한 줄로: 아이콘 줄은 숨기고, 제목을 누르면 메뉴가 펼쳐진다. 아이콘 순서를 바꾸는 동안에는 원래 줄을 보여 준다 */
+.sl-dt{display:none}
+@media (max-width:600px){
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"]>[class*="_sidebar_"]:not([class*="_sidebarOrganizing_"]){display:none!important}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"]>[class*="_panel_"]>[class*="_panelHeader_"]{position:relative;box-sizing:border-box;min-height:0!important;height:calc(45px + var(--app-interactive-safe-top,env(safe-area-inset-top,0px)));padding:var(--app-interactive-safe-top,env(safe-area-inset-top,0px)) 6px 0 16px!important;gap:0;background:color-mix(in srgb,var(--lumiverse-primary) 6%,var(--lumiverse-bg-deep))!important}
+html[data-sl-top][data-glass] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"]>[class*="_panel_"]>[class*="_panelHeader_"]{background:color-mix(in srgb,var(--lumiverse-primary) 7%,transparent)!important}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"]:has(>[class*="_sidebarOrganizing_"])>[class*="_panel_"]>[class*="_panelHeader_"]{height:45px;padding-top:0!important}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"]:has(>[class*="_sidebarOrganizing_"]) .sl-dt2{display:none!important}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelHeaderMain_"]{flex:1}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelHeaderMain_"]>button{display:none!important}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelTitle_"]{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelTitle_"]::after{content:"";flex:none;width:17px;height:17px;background:currentColor;opacity:.7;transition:transform .18s;-webkit-mask:var(--sl-dn) center/contain no-repeat;mask:var(--sl-dn) center/contain no-repeat;--sl-dn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+html[data-sl-dm] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelTitle_"]::after{transform:rotate(180deg)}
+.sl.sl-dt{display:contents}
+.sl-dt .sl-dt1{position:absolute;left:0;right:92px;bottom:0;height:44px;border-radius:0;background:none}
+.sl-dt .sl-dt2{position:relative;width:40px;height:40px;color:var(--lumiverse-text-dim,inherit)}
+.sl-dt .sl-dt2 svg{width:19px;height:19px;margin:auto;fill:none;stroke:currentColor}
+
+/* 창마다 찾기 칸과 작은 버튼 줄을 얇게 */
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_searchBar_"]{box-sizing:border-box;min-height:0!important;height:38px;padding-top:0!important;padding-bottom:0!important;border-radius:12px}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_searchBar_"] input::placeholder{font-size:14px}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelContent_"] [class*="_searchField_"]{box-sizing:border-box;min-height:0!important;height:38px;padding-top:0!important;padding-bottom:0!important;border-radius:12px}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelContent_"] [class*="_searchField_"] input::placeholder{font-size:14px}
+html[data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_panelContent_"] [class*="_searchField_"] button{min-height:0!important;height:30px!important}
+html[data-sl-tab="characters"][data-sl-top] [class*="_toolbar_"]:has(>[class*="_searchField_"]){gap:6px}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_toolbar_"]{gap:6px}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_searchBar_"]{position:relative;z-index:6;padding:0 0 0 12px!important;border:0;background:none}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_searchBar_"]::before{content:"";position:absolute;z-index:-1;inset:0 46px 0 0;border:1px solid var(--lumiverse-border);border-radius:12px;background:var(--lumiverse-fill-subtle)}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_createPopoverWrapper_"]{margin-left:8px}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_createPopoverWrapper_"]>button{width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;border-radius:12px}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_controlRow_"]{gap:1px;height:34px}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_controlRow_"] [class*="_filterTabs_"]{flex:none;gap:1px;border:0;background:none}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_controlRow_"] button{flex:none;width:34px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0;border:0!important;border-radius:10px!important;background:none}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_controlRow_"] button[class*="Active_"]{background:var(--lumiverse-primary-015)!important}
+html[data-sl-tab="personas"][data-sl-top] [class*="_wrapper_"]:not([class*="_wrapperPinned_"])>[data-lumiverse-surface="viewport-drawer"] [class*="_row_"] [class*="_info_"]>[class*="_title_"]~[class*="_desc_"]{display:none}
+}
+.sl-dm{position:fixed;left:0;right:0;bottom:0;z-index:9994;background:rgba(20,20,18,.2)}
+.sl-dm[hidden]{display:none}
+.sl-dm>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:calc(100% - 24px);margin:6px 10px 0;padding:10px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--lumiverse-border);border-radius:20px;background:linear-gradient(var(--lumiverse-bg-elevated),var(--lumiverse-bg-elevated)),var(--lumiverse-bg-deep);box-shadow:0 14px 40px rgba(0,0,0,.2)}
+.sl .sl-dm1{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;height:62px;padding:0 2px;border-radius:13px;font-size:12px;line-height:1.25;color:var(--lumiverse-text);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sl-dm1 i{display:grid;place-items:center;width:20px;height:20px}
+.sl-dm1 i :is(svg,img){width:20px;height:20px;object-fit:contain}
+.sl-dm1 i svg{stroke-width:1.6}
+.sl-dm1 span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl .sl-dm1[aria-current]{background:var(--lumiverse-fill-hover,rgba(128,128,128,.16));font-weight:600}
+`;
 const DRAWER = '[data-lumiverse-surface="viewport-drawer"]';
 export function setup(ctx) {
-  const offs = [ctx.dom.addStyle(CSS + SKIN_CSS + TONE_CSS + MOOD_CSS)], html = document.documentElement, send = (m) => ctx.sendToBackend(m);
+  const offs = [ctx.dom.addStyle(CSS + SKIN_CSS + TONE_CSS + MOOD_CSS + TOP_CSS)], html = document.documentElement, send = (m) => ctx.sendToBackend(m);
   const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
   const btn = (c, x, fn, label) => { const b = el("button", c, x); b.type = "button"; if (label) { b.setAttribute("aria-label", label); b.title = label; } b.addEventListener("click", fn); return b; };
   const ib = (n, label, fn, c = "sl-ib") => { const b = btn(c, undefined, fn, label); b.innerHTML = svg(n); return b; };
@@ -549,8 +595,40 @@ export function setup(ctx) {
   const CHR = "캐릭터", STR = "스토리", said2 = (n, a, b) => { for (const t of n.childNodes) if (t.nodeType === 3 && t.nodeValue.trim() === a) t.nodeValue = b; };
   function relabel(a = CHR, b = STR) { for (const t of document.querySelectorAll(`${DRAWER} button[data-tab-id="characters"]`)) { if (t.title === a) t.title = b; for (const n of t.querySelectorAll("span")) said2(n, a, b); } for (const h of document.querySelectorAll(`${DRAWER} h2`)) said2(h, a, b); }
   offs.push(() => relabel(STR, CHR));
+
+  // ===== 메뉴 창 윗부분: 제목 한 줄. 제목을 누르면 메뉴가 펼쳐진다 =====
+  const narrow = window.matchMedia("(max-width:600px)"), dm = el("div", "sl sl-dm"), TOP7 = ["profile", "personas", "presets", "loom", "weaver", "connections", "browser"]; dm.hidden = true; document.body.append(dm);
+  const nowTab = () => document.querySelector(`${DRAWER} button[data-tab-id][class*="_tabBtnActive_"]`)?.dataset.tabId || "";
+  const shutTop = () => { if (dm.hidden) return; dm.hidden = true; dm.replaceChildren(); html.removeAttribute("data-sl-dm"); headBtn.setAttribute("aria-expanded", "false"); };
+  const headBtn = btn("sl-dt1", undefined, () => (dm.hidden ? openTop(false) : shutTop()), "메뉴 바꾸기"); headBtn.setAttribute("aria-expanded", "false");
+  const gearOf = () => document.querySelector(`${DRAWER} [class*="_sidebarBottom_"]>button:last-of-type`), topGear = btn("sl-dt2", undefined, () => { shutTop(); gearOf()?.click(); }, "설정");
+  const topRoot = ctx.ui.mount("drawer_header_actions"); topRoot.classList.add("sl", "sl-dt"); topRoot.append(headBtn, topGear);
+  function topTile(name, icon, run, native) {
+    const b = btn("sl-dm1", undefined, () => { if (b.dataset.held) { delete b.dataset.held; return; } run(); }), i = el("i"); if (typeof icon === "string") i.innerHTML = svg(icon); else if (icon) i.append(icon); b.append(i, el("span", "", name));
+    // 길게 누르면 원래 아이콘을 길게 눌렀을 때 나오던 메뉴(숨기기, 순서 바꾸기)를 연다
+    if (native) { let at = [0, 0]; b.addEventListener("pointerdown", (e) => { at = [e.clientX, e.clientY]; }); hold(b, () => { shutTop(); native.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: at[0], clientY: at[1] })); }); }
+    return b;
+  }
+  function openTop(all) {
+    const head = headBtn.closest('[class*="_panelHeader_"]'); if (!head) return; const list = tabs(), cur = nowTab(), scale = parseFloat(getComputedStyle(html).getPropertyValue("--lumiverse-ui-scale")) || 1;
+    let pick = TOP7.filter((id) => list.some((x) => x.id === id)); for (const x of list) if (pick.length < 7 && !pick.includes(x.id)) pick.push(x.id); if (cur && !pick.includes(cur) && list.some((x) => x.id === cur)) pick[pick.length - 1] = cur;
+    const first = pick.map((id) => list.find((x) => x.id === id)), rest = list.filter((x) => !pick.includes(x.id)), box = el("div"), put = (x) => { const t = topTile(x.name, x.icon, () => { shutTop(); if (x.id !== cur) { html.setAttribute("data-sl-tab", x.id); x.run(); } }, document.querySelector(`${DRAWER} button[data-tab-id="${CSS_ID(x.id)}"]`)); if (x.id === cur) t.setAttribute("aria-current", "page"); box.append(t); };
+    const guide = head.querySelector('[class*="_panelHeaderMain_"]>button'); first.forEach(put); if (all) rest.forEach(put); else if (rest.length || guide) box.append(topTile("더 보기", "more", () => openTop(true)));
+    if (all && guide) box.append(topTile("이 창 도움말", guide.querySelector("svg")?.cloneNode(true), () => { shutTop(); guide.click(); }));
+    dm.style.top = `${head.getBoundingClientRect().bottom / scale}px`; dm.replaceChildren(box); dm.hidden = false; html.setAttribute("data-sl-dm", ""); headBtn.setAttribute("aria-expanded", "true");
+  }
+  function syncTop() {
+    const on = narrow.matches && topRoot.isConnected && !!gearOf(); if (html.hasAttribute("data-sl-top") !== on) html.toggleAttribute("data-sl-top", on);
+    if (!topGear.firstChild) { const g = gearOf()?.querySelector("svg")?.cloneNode(true); if (g) topGear.append(g); }
+    const t = nowTab(); if (t !== (html.getAttribute("data-sl-tab") || "")) { if (t) html.setAttribute("data-sl-tab", t); else html.removeAttribute("data-sl-tab"); }
+    if (!dm.hidden && (!on || !document.querySelector(DRAWER)?.parentElement?.matches('[class*="_wrapperOpen_"]'))) shutTop();
+  }
+  dm.addEventListener("pointerdown", (e) => { if (e.target === dm) { e.preventDefault(); shutTop(); } }); dm.addEventListener("keydown", (e) => { if (e.key !== "Escape") e.stopPropagation(); });
+  const escTop = (e) => { if (dm.hidden || e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); shutTop(); headBtn.focus(); }; window.addEventListener("keydown", escTop, true); narrow.addEventListener("change", syncTop);
+  offs.push(() => { window.removeEventListener("keydown", escTop, true); narrow.removeEventListener("change", syncTop); dm.remove(); for (const k of ["data-sl-top", "data-sl-tab", "data-sl-dm"]) html.removeAttribute(k); });
+
   function sync() {
-    picker(); inThemeTab();
+    picker(); inThemeTab(); syncTop();
     seenBar = bar.isConnected; seenPage = page.isConnected; relabel();
     const inChat = bar.isConnected && !!document.querySelector('[data-component="ChatView"]'), land = document.querySelector('[data-component="LandingPage"]'), atHome = page.isConnected && !!land;
     const flag = (k, on) => { if (html.hasAttribute(k) !== on) html.toggleAttribute(k, on); }, lib = !inChat && !atHome && /^\/characters(\/|$)/.test(location.pathname); flag("data-sl-chat", inChat); const showHome = atHome && !!home && !homeError; flag("data-sl-home", showHome); flag("data-sl-lib", lib);
@@ -559,7 +637,7 @@ export function setup(ctx) {
     const now = inChat ? document.querySelector('[data-component="InputArea"]') : null; if (now !== area) { ro?.disconnect(); area = now; if (area) { ro = new ResizeObserver(fit); ro.observe(area); const l = area.querySelector('[data-spindle-mount="chat_input_tools_left"]'); if (l) ro.observe(l); } } if (area) fit();
   }
   // 답장이 써지는 동안에는 가끔만 살피고, 화면이 바뀌면 바로 맞춘다
-  const soon = () => { if (bar.isConnected !== seenBar || page.isConnected !== seenPage) return sync(); if (!queued) queued = setTimeout(() => { queued = 0; sync(); }, 180); }, mo = new MutationObserver((list) => { for (const r of list) if (!ov.contains(r.target) && !page.contains(r.target) && !dock.contains(r.target)) { soon(); return; } }); mo.observe(document.body, { childList: true, subtree: true }); const hm = new MutationObserver(soon); hm.observe(html, { attributes: true, attributeFilter: ["data-theme-mode", "class"] });
+  const soon = () => { if (bar.isConnected !== seenBar || page.isConnected !== seenPage) return sync(); if (!queued) queued = setTimeout(() => { queued = 0; sync(); }, 180); }, mo = new MutationObserver((list) => { for (const r of list) if (!ov.contains(r.target) && !dm.contains(r.target) && !page.contains(r.target) && !dock.contains(r.target)) { soon(); return; } }); mo.observe(document.body, { childList: true, subtree: true }); const hm = new MutationObserver(soon); hm.observe(html, { attributes: true, attributeFilter: ["data-theme-mode", "class"] });
   const vv = window.visualViewport, zoomed = () => { if (vv && vv.scale > 1.02 && document.activeElement?.matches?.('[data-component="InputArea"] textarea') && !html.hasAttribute("data-sl-big")) { html.setAttribute("data-sl-big", ""); try { localStorage.setItem("soft_look.big", "1"); } catch { /* 다음에 다시 살핀다 */ } } }; try { if (localStorage.getItem("soft_look.big")) html.setAttribute("data-sl-big", ""); } catch { /* 저장이 막혀 있으면 넘어간다 */ } vv?.addEventListener("resize", zoomed); offs.push(() => { vv?.removeEventListener("resize", zoomed); html.removeAttribute("data-sl-big"); });
   const key = (e) => { if (ov.hidden || e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); close(); }; window.addEventListener("keydown", key, true); ov.addEventListener("keydown", (e) => e.stopPropagation());
   offs.push(ctx.onBackendMessage((m) => {
