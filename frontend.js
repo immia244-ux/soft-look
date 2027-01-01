@@ -145,6 +145,7 @@ html[data-theme-mode=dark] .sl i:has(>.sl-px),html[data-theme-mode=dark] .sl-ics
 .sl .sl-in::-webkit-search-cancel-button{display:none}
 .sl-dock::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(40px + max(env(safe-area-inset-bottom,0px) - 12px,0px));background:linear-gradient(transparent,var(--sl-page) 34%);pointer-events:none}
 html:is([data-sl-lib],[data-sl-all]) .sl-dock::before{display:none}
+[data-sl-turn]{font-size:0!important}[data-sl-turn]::after{content:attr(data-sl-turn);font-size:var(--sl-turn-size,10px)}
 .sl-dock{position:fixed;z-index:40;left:0;right:0;bottom:0;height:0}
 .sl-nav{position:absolute;left:50%;bottom:calc(12px + max(env(safe-area-inset-bottom,0px) - 12px,0px));transform:translateX(-50%);display:flex;width:min(380px,calc(100% - 40px));height:60px;padding:5px;border:1px solid var(--sl-l);border-radius:30px;background:linear-gradient(var(--lumiverse-bg-elevated),var(--lumiverse-bg-elevated)),var(--sl-solid-page,var(--sl-page));box-shadow:0 8px 26px rgba(0,0,0,.12)}
 .sl-nav svg{width:21px;height:21px}
@@ -587,7 +588,7 @@ export function setup(ctx) {
     }); two.append(copy); if (can) two.append(file); info.setAttribute("role", "status");
     const load = () => { out = null; main.disabled = copy.disabled = file.disabled = true; info.textContent = "불러오는 중이에요."; send({ type: "sl_out", chatId: id, n: deliver.n, bare: deliver.bare }); };
     w.append(head("내보내기"), el("h2", "", "얼마나"), seg([["최근 10개", 10], ["최근 30개", 30], ["전부", 0]], "n"), el("h2", "", "무엇을"), seg([["이야기만", true], ["있는 그대로", false]], "bare"), info, main, two); show("out", "내보내기", w);
-    show.got = (m) => { if (sheet !== "out" || m.chatId !== id || m.n !== deliver.n || m.bare !== deliver.bare) return; const d = new Date(), title = [m.name, m.room && m.room !== m.name ? m.room : ""].filter(Boolean).join(" / "); out = { name: m.name, room: m.room, text: `${title}\n${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일, ${m.n ? `최근 ${m.items.length}개` : `전체 ${m.items.length}개`}\n\n${m.items.map((x) => `[${x.who}]${x.i ? ` #${x.i}` : ""}\n${x.text}`).join("\n\n")}\n` }; const none = !m.items.length; main.disabled = copy.disabled = file.disabled = none; if (none) out = null; info.textContent = none ? "내보낼 글이 없어요." : `메시지 ${m.items.length}개, ${out.text.length.toLocaleString("ko-KR")}자`; };
+    show.got = (m) => { if (sheet !== "out" || m.chatId !== id || m.n !== deliver.n || m.bare !== deliver.bare) return; const d = new Date(), title = [m.name, m.room && m.room !== m.name ? m.room : ""].filter(Boolean).join(" / "); out = { name: m.name, room: m.room, text: `${title}\n${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일, ${m.n ? `최근 ${m.items.length}개` : `전체 ${m.items.length}개`}\n\n${m.items.map((x) => `[${x.who}]${x.i ? ` ${x.i}턴` : ""}\n${x.text}`).join("\n\n")}\n` }; const none = !m.items.length; main.disabled = copy.disabled = file.disabled = none; if (none) out = null; info.textContent = none ? "내보낼 글이 없어요." : `메시지 ${m.items.length}개, ${out.text.length.toLocaleString("ko-KR")}자`; };
     load();
   }
   function drawBox(b, chats = []) {
@@ -675,11 +676,26 @@ export function setup(ctx) {
   const escTop = (e) => { if (dm.hidden || e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); shutTop(); headBtn.focus(); }; window.addEventListener("keydown", escTop, true); narrow.addEventListener("change", syncTop);
   offs.push(() => { window.removeEventListener("keydown", escTop, true); narrow.removeEventListener("change", syncTop); dm.remove(); for (const k of ["data-sl-top", "data-sl-tab", "data-sl-dm"]) html.removeAttribute(k); });
 
+  // ===== 턴 번호 =====
+  // 루미버스는 내 글과 답장을 따로 세어 #47, #48로 적는다. 글자는 그대로 두고, 그 자리에 24턴처럼 보이게만 바꾼다
+  let turns = null, turnAsk = 0;
+  const askTurns = (id) => { clearTimeout(turnAsk); turnAsk = setTimeout(() => send({ type: "sl_turns", chatId: id }), 250); };
+  function count() {
+    const id = chatId(); if (!id) return; if (turns?.id !== id) { if (turns?.want !== id) { turns = { want: id }; askTurns(id); } return; }
+    let past = -1;
+    for (const row of document.querySelectorAll('[data-component="ChatView"] [data-message-index]')) for (const pill of row.querySelectorAll('[class*="_metaPill_"]')) {
+      const s = pill.firstElementChild, k = /^#(\d+)$/.exec(s?.textContent || ""); if (!k) continue; const i = Number(k[1]); if (i > turns.end) past = Math.max(past, i);
+      let n = 0; while (n < turns.at.length && turns.at[n] <= i) n++; if (i > turns.end && row.querySelector('[class*="_user_"]')) n++; const label = `${n || 1}턴`; if (!s.style.getPropertyValue("--sl-turn-size")) s.style.setProperty("--sl-turn-size", getComputedStyle(pill).fontSize); if (s.getAttribute("data-sl-turn") !== label) s.setAttribute("data-sl-turn", label);
+    }
+    if (past > turns.end && turns.past !== past) { turns.past = past; askTurns(id); }
+  }
+  offs.push(() => { clearTimeout(turnAsk); for (const s of document.querySelectorAll("[data-sl-turn]")) { s.removeAttribute("data-sl-turn"); s.style.removeProperty("--sl-turn-size"); } });
   function sync() {
     picker(); inThemeTab(); syncTop();
     seenBar = bar.isConnected; seenPage = page.isConnected; relabel();
     const inChat = bar.isConnected && !!document.querySelector('[data-component="ChatView"]'), land = document.querySelector('[data-component="LandingPage"]'), atHome = page.isConnected && !!land;
     const flag = (k, on) => { if (html.hasAttribute(k) !== on) html.toggleAttribute(k, on); }, lib = !inChat && !atHome && /^\/characters(\/|$)/.test(location.pathname); flag("data-sl-chat", inChat); const showHome = atHome && !!home && !homeError; flag("data-sl-home", showHome); flag("data-sl-lib", lib);
+    if (inChat) count();
     if (atHome && !wasHome) { full(false); send({ type: "sl_home" }); scroll(); } wasHome = atHome; const id = inChat ? chatId() : null; if (id && id !== last) { title.textContent = ""; send({ type: "sl_chat", chatId: id }); if (menuOpen || sheet) close(); } last = id;
     const show = showHome || lib; if (show) { const at = document.querySelector('[data-app-frame]>[class*="_app_"]') || document.body; if (dock.parentElement !== at) at.append(dock); drawDock(lib); } if (dock.hidden === show) dock.hidden = !show;
     const now = inChat ? document.querySelector('[data-component="InputArea"]') : null; if (now !== area) { ro?.disconnect(); area = now; if (area) { ro = new ResizeObserver(fit); ro.observe(area); const l = area.querySelector('[data-spindle-mount="chat_input_tools_left"]'); if (l) ro.observe(l); } } if (area) fit();
@@ -692,6 +708,7 @@ export function setup(ctx) {
     if (m?.type === "sl_art") { try { localStorage.setItem("soft_look.art", JSON.stringify({ k: m.id, v: ART_V, src: m.src })); } catch { /* 다음에 다시 받는다 */ } asked = ""; hang(m.id, m.src); return; }
     if (m?.type === "sl_home") { home = { rooms: Array.isArray(m.rooms) ? m.rooms : [], chars: Array.isArray(m.chars) ? m.chars : [] }; for (const r of home.rooms) if (r.line !== null) said.set(r.id, r.line); boxes = Array.isArray(m.boxes) ? m.boxes : null; homeError = ""; cover = m.cover || cover; draw(); }
     else if (m?.type === "sl_lines") heard(m.lines || {});
+    else if (m?.type === "sl_turns") { if (m.chatId !== chatId() || !Array.isArray(m.at)) return; turns = { id: m.chatId, at: m.at, end: m.end }; count(); }
     else if (m?.type === "sl_out") show.got?.(m);
     else if (m?.type === "sl_free") {
       if (freeing?.id !== m.chatId) return; const f = freeing; freeing = null; draft = ""; if (sheet === "free") close(); if (m.chatId !== chatId()) return;
