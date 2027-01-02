@@ -253,6 +253,37 @@ const pixel = (name) => {
   return `<svg class="sl-px" viewBox="0 0 ${d} ${d}" aria-hidden="true">${Object.entries(by).map(([c, p]) => `<path fill="${PAL[c]}" d="${p}"/>`).join("")}</svg>`;
 };
 const FIRST = ["characters", "personas", "loom", "lorebook", "@memory", "connections", "presets", "theme", "imagegen", "spindle", "@settings"];
+const PROMPT_CSS = `/* 프롬프트 세부 구성: 제목은 한 줄, 항목도 한 줄씩, 아래 버튼은 잘리지 않게 */
+@media (max-width:600px){
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_header_"]{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 7px!important;padding:11px 10px 10px 18px!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_header_"]>h2{grid-column:1/3;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_header_"]>[class*="_headerBadge_"]{display:block!important;grid-row:2;min-width:0;padding:0!important;background:none!important;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_header_"]>[class*="_headerBadge_"]~[class*="_headerBadge_"]::before{content:"·";margin-right:7px}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_header_"]>button{grid-column:3;grid-row:1/3;align-self:center}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_body_"]{padding:13px 16px 16px!important;gap:11px!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_stackedBar_"]{height:10px!important;border-radius:5px!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_legend_"]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_legendItem_"]{min-width:0;white-space:nowrap}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_legendItem_"]>:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_legendItem_"]>[class*="_legendTokens_"]{margin-left:auto}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_accordion_"]{border-radius:12px!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_accordionBody_"]{max-height:min(44vh,340px)!important;overscroll-behavior:auto}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryRow_"]{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:8px 12px!important;font-size:calc(12.5px*var(--lumiverse-font-scale,1))!important;line-height:1.35}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryRow_"] [class*="_tokenName_"]{flex:1;flex-wrap:nowrap!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryRow_"] [class*="_tokenName_"]>span:not([class]){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryRow_"] [class*="_tokenName_"]>[class]{flex:none}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryRow_"] [class*="_roleSystem_"]{display:none}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryRow_"] [class*="_tokenPct_"]{width:42px!important;font-size:calc(11px*var(--lumiverse-font-scale,1))}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_entryInspector_"]{border-radius:12px!important;}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2) [class*="_findInput_"]::placeholder{font-size:13px}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_footer_"]{flex-wrap:wrap;gap:6px 6px!important;padding:9px 12px 9px 18px!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_footer_"]>span{white-space:nowrap}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_footer_"]>[class*="_footerMax_"][style]:not([style*="color"]){display:none}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_footer_"]>[class*="_footerSpacer_"]{flex:0 0 100%!important;height:0}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_footer_"]>button{flex:1 1 0!important;min-width:0;height:34px;padding:0 6px!important;justify-content:center;white-space:nowrap;border-radius:10px;background:var(--lumiverse-fill-subtle)!important}
+[class*="_modal_"]:has(>[class*="_footer_"]>[class*="_footerTotal_"]):has(>[class*="_header_"]>h2)>[class*="_footer_"]>[class*="_footerSpacer_"]+button{margin-left:-6px}
+}
+`;
 const TOP_CSS = `/* 메뉴 창 윗부분을 한 줄로: 아이콘 줄은 숨기고, 제목을 누르면 메뉴가 펼쳐진다. 아이콘 순서를 바꾸는 동안에는 원래 줄을 보여 준다 */
 .sl-dt{display:none}
 @media (max-width:600px){
@@ -381,7 +412,7 @@ html:not([data-sl-recent]) [data-lumiverse-surface="viewport-drawer"] [class*="_
 `;
 const DRAWER = '[data-lumiverse-surface="viewport-drawer"]';
 export function setup(ctx) {
-  const offs = [ctx.dom.addStyle(CSS + SKIN_CSS + TONE_CSS + MOOD_CSS + TOP_CSS)], html = document.documentElement, send = (m) => ctx.sendToBackend(m);
+  const offs = [ctx.dom.addStyle(CSS + SKIN_CSS + TONE_CSS + MOOD_CSS + TOP_CSS + PROMPT_CSS)], html = document.documentElement, send = (m) => ctx.sendToBackend(m);
   const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
   const btn = (c, x, fn, label) => { const b = el("button", c, x); b.type = "button"; if (label) { b.setAttribute("aria-label", label); b.title = label; } b.addEventListener("click", fn); return b; };
   const ib = (n, label, fn, c = "sl-ib") => { const b = btn(c, undefined, fn, label); b.innerHTML = svg(n); return b; };
@@ -794,6 +825,9 @@ export function setup(ctx) {
   // 답장이 써지는 동안에는 가끔만 살피고, 화면이 바뀌면 바로 맞춘다
   const soon = () => { if (bar.isConnected !== seenBar || page.isConnected !== seenPage) return sync(); if (!queued) queued = setTimeout(() => { queued = 0; sync(); }, 180); }, mo = new MutationObserver((list) => { for (const r of list) if (!ov.contains(r.target) && !dm.contains(r.target) && !page.contains(r.target) && !dock.contains(r.target)) { soon(); return; } }); mo.observe(document.body, { childList: true, subtree: true }); const hm = new MutationObserver(soon); hm.observe(html, { attributes: true, attributeFilter: ["data-theme-mode", "class"] });
   const vv = window.visualViewport, zoomed = () => { if (vv && vv.scale > 1.02 && document.activeElement?.matches?.('[data-component="InputArea"] textarea,[data-lumiverse-surface="viewport-drawer"] [class*="_editor_"] :is(input,textarea)') && !html.hasAttribute("data-sl-big")) { html.setAttribute("data-sl-big", ""); try { localStorage.setItem("soft_look.big", "1"); } catch { /* 다음에 다시 살핀다 */ } } }; try { if (localStorage.getItem("soft_look.big")) html.setAttribute("data-sl-big", ""); } catch { /* 저장이 막혀 있으면 넘어간다 */ } vv?.addEventListener("resize", zoomed); offs.push(() => { vv?.removeEventListener("resize", zoomed); html.removeAttribute("data-sl-big"); });
+  // 프롬프트 세부 구성: 항목을 누르면 아래에 있는 내용으로 바로 내려간다
+  const peek = (e) => { const row = e.target?.closest?.('[class*="_accordionBody_"] [class*="_entryRow_"]'), box = row?.closest('[class*="_modal_"]'); if (!box || !matchMedia("(max-width:600px)").matches) return; setTimeout(() => box.querySelector('[class*="_entryInspector_"]')?.scrollIntoView({ block: "start", behavior: "smooth" }), 80); };
+  document.addEventListener("click", peek); offs.push(() => document.removeEventListener("click", peek));
   const key = (e) => { if (ov.hidden || e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); close(); }; window.addEventListener("keydown", key, true); ov.addEventListener("keydown", (e) => e.stopPropagation());
   offs.push(ctx.onBackendMessage((m) => {
     if (m?.type === "sl_art") { try { localStorage.setItem("soft_look.art", JSON.stringify({ k: m.id, v: ART_V, src: m.src })); } catch { /* 다음에 다시 받는다 */ } asked = ""; hang(m.id, m.src); return; }
