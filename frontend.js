@@ -319,6 +319,28 @@ html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-draw
 html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_lorebookSelectWrapper_"] button{box-sizing:border-box;min-height:0!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;border-radius:9px;font-size:12.5px!important}
 html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_bindingToggle_"]{width:30px!important;height:30px!important;min-width:0!important;min-height:0!important}
 }
+/* 전역 애드온 라이브러리: 이름만 한 줄씩 보여 주고, 누르면 그 칸만 펼친다 */
+[class*="_addonCard_"]:has(>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"]){flex:none;gap:0;padding:0;border-left-width:1px;border-left-color:var(--lumiverse-border);border-radius:12px;box-shadow:none;--sl-dn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+[class*="_body_"]:has(>[class*="_addonCard_"]>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"]){gap:5px;padding:10px 14px 14px;overscroll-behavior:contain}
+[class*="_addonCard_"]>[class*="_addonTopRow_"]:has(>[class*="_addonActionBtn_"]){height:38px;gap:4px;padding:0 12px 0 13px;cursor:pointer;-webkit-touch-callout:none}
+[class*="_addonTopRow_"]:has(>[class*="_addonActionBtn_"])>[class*="_globalIndicator_"]{display:none}
+[class*="_addonTopRow_"]:has(>[class*="_addonActionBtn_"])::after{content:"";flex:none;width:15px;height:15px;margin-left:4px;background:currentColor;opacity:.5;transition:transform .18s;-webkit-mask:var(--sl-dn) center/contain no-repeat;mask:var(--sl-dn) center/contain no-repeat}
+[class*="_addonCard_"][data-sl-open]>[class*="_addonTopRow_"]:has(>[class*="_addonActionBtn_"])::after{transform:rotate(180deg)}
+[class*="_addonCard_"]:not([data-sl-open]):has(>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"])>:nth-child(n+2),[class*="_addonCard_"]:not([data-sl-open])>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"]{display:none}
+[class*="_addonCard_"]:not([data-sl-open])>[class*="_addonTopRow_"]:has(>[class*="_addonActionBtn_"])>input[class*="_addonLabelInput_"]{min-height:0!important;height:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px!important;pointer-events:none;text-overflow:ellipsis}
+[class*="_addonCard_"][data-sl-open]>[class*="_addonTopRow_"]:has(>[class*="_addonActionBtn_"])>input[class*="_addonLabelInput_"]{box-sizing:border-box;min-height:0!important;height:30px;margin-left:-6px;padding:0 9px}
+[class*="_addonCard_"][data-sl-open]>[class*="_addonTopRow_"]>input[class*="_addonLabelInput_"]:not(:focus){font-size:13px!important}
+[class*="_addonCard_"][data-sl-open]:has(>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"])>:nth-child(n+2){width:auto;margin:0 8px 8px}
+[class*="_addonCard_"][data-sl-skip]{display:none!important}
+.sl-ab{display:flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 14px;border-bottom:1px solid var(--lumiverse-border);color:var(--lumiverse-text)}
+.sl-ab label{position:relative;flex:1;min-width:0;height:32px;display:flex;align-items:center;gap:7px;padding:0 10px;border-radius:10px;background:var(--lumiverse-fill-hover,rgba(128,128,128,.14))}
+.sl-ab label svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.sl-ab input{flex:none;width:calc(100%/.85 - 24px);min-width:0;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font:400 16px/1.3 inherit;font-family:inherit;transform:scale(.85);transform-origin:0 50%;-webkit-appearance:none;appearance:none}
+.sl-ab label{overflow:hidden}
+.sl-ab input::placeholder{color:var(--lumiverse-text-dim)}
+.sl-ab button{flex:none;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--lumiverse-text-dim);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sl-ab button[hidden],.sl-an[hidden]{display:none}
+.sl-an{flex:none;margin:0;padding:22px 0;text-align:center;font-size:12.5px;color:var(--lumiverse-text-dim)}
 .sl-dm{position:fixed;left:0;right:0;bottom:0;z-index:9994;background:rgba(20,20,18,.2)}
 .sl-dm[hidden]{display:none}
 .sl-dm>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:calc(100% - 24px);margin:6px 10px 0;padding:10px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--lumiverse-border);border-radius:20px;background:linear-gradient(var(--lumiverse-bg-elevated),var(--lumiverse-bg-elevated)),var(--lumiverse-bg-deep);box-shadow:0 14px 40px rgba(0,0,0,.2)}
@@ -665,8 +687,35 @@ export function setup(ctx) {
     if (e.type === "keydown") e.preventDefault(); const on = h.parentElement.toggleAttribute("data-sl-open"); h.setAttribute("aria-expanded", String(on)); foldPersona();
   };
   document.addEventListener("click", fold); document.addEventListener("keydown", fold); offs.push(() => { document.removeEventListener("click", fold); document.removeEventListener("keydown", fold); });
+  // 전역 애드온 라이브러리: 접고 펴기, 찾기. 접힌 모양은 CSS가 맡아서 처음부터 접힌 채로 뜬다
+  const ADDON = '[class*="_addonCard_"]:has(>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"])', shelves = new WeakMap();
+  const flip = (card, on) => { card.toggleAttribute("data-sl-open", on); const r = card.firstElementChild; r.setAttribute("aria-expanded", String(on)); r.tabIndex = on ? -1 : 0; };
+  const blank = (card) => !card.querySelector('input[class*="_addonLabelInput_"]')?.value && !card.querySelector("textarea")?.value;
+  function foldAddons() {
+    const body = document.querySelector(ADDON)?.parentElement; if (!body) return;
+    const cards = [...body.children].filter((n) => n.matches(ADDON)); let s = shelves.get(body);
+    if (!s) {
+      const bar = el("div", "sl-ab"), box = el("label"), q = el("input"), none = el("p", "sl-an", "찾는 이름이 없어요"); q.type = "text"; q.placeholder = "Search"; q.setAttribute("aria-label", "애드온 찾기"); q.enterKeyHint = "search"; q.autocapitalize = "off"; q.autocomplete = "off"; q.spellcheck = false;
+      box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>'; box.append(q); none.hidden = true;
+      s = { known: new Set(cards), bar, none }; const shut = btn("", "모두 접기", () => { for (const c of body.querySelectorAll(ADDON)) flip(c, false); s.show(); }); bar.append(box, shut);
+      s.show = (type) => { const list = [...body.children].filter((n) => n.matches(ADDON)), w = q.value.trim().toLowerCase(); let n = 0;
+        // 글을 고치는 중인 칸은 찾는 말과 달라져도 사라지지 않는다
+        for (const c of list) { const hit = !w || (!type && c.hasAttribute("data-sl-open")) || `${c.querySelector("input")?.value}\n${c.querySelector("textarea")?.value}`.toLowerCase().includes(w); c.toggleAttribute("data-sl-skip", !hit); if (hit) n++; }
+        none.hidden = !!n; shut.hidden = !body.querySelector(`[data-sl-open]`); };
+      q.addEventListener("input", () => { if (!q.value) body.style.flex = ""; else if (!body.style.flex) body.style.flex = `1 1 ${body.clientHeight}px`; s.show(true); body.scrollTop = 0; }); q.addEventListener("keydown", (e) => { if (e.key === "Enter") q.blur(); });
+      shelves.set(body, s); body.before(bar); body.prepend(none); for (const c of cards) flip(c, cards.length === 1 && blank(c));
+    }
+    const fresh = cards.filter((c) => !s.known.has(c)); for (const c of cards) { s.known.add(c); const r = c.firstElementChild; if (r.getAttribute("role") !== "button") { r.setAttribute("role", "button"); if (!r.hasAttribute("aria-expanded")) flip(c, false); } }
+    // 새로 만든 칸은 펼쳐서 보여 준다. 비어 있는 다른 칸은 접는다
+    if (fresh.length) { for (const c of cards) if (c.hasAttribute("data-sl-open") && blank(c)) flip(c, false); const c = fresh[fresh.length - 1]; flip(c, true); s.show(); c.scrollIntoView({ block: "nearest" }); } else s.show();
+  }
+  const foldAddon = (e) => {
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; const row = e.target.closest?.('[class*="_addonTopRow_"]'), card = row?.parentElement; if (!card?.matches(ADDON) || e.target.closest("button,input") || (e.type === "keydown" && e.target !== row)) return;
+    if (e.type === "keydown") e.preventDefault(); const on = !card.hasAttribute("data-sl-open"); flip(card, on); shelves.get(card.parentElement)?.show(); if (on) card.scrollIntoView({ block: "nearest" });
+  };
+  document.addEventListener("click", foldAddon); document.addEventListener("keydown", foldAddon); offs.push(() => { document.removeEventListener("click", foldAddon); document.removeEventListener("keydown", foldAddon); for (const n of document.querySelectorAll(".sl-ab,.sl-an")) n.remove(); for (const n of document.querySelectorAll(ADDON)) n.parentElement.style.flex = ""; for (const n of document.querySelectorAll("[data-sl-skip]")) n.removeAttribute("data-sl-skip"); });
   function syncTop() {
-    foldPersona();
+    foldPersona(); foldAddons();
     const on = narrow.matches && topRoot.isConnected && !!gearOf(); if (html.hasAttribute("data-sl-top") !== on) html.toggleAttribute("data-sl-top", on);
     if (!topGear.firstChild) { const g = gearOf()?.querySelector("svg")?.cloneNode(true); if (g) topGear.append(g); }
     const t = nowTab(); if (t !== (html.getAttribute("data-sl-tab") || "")) { if (t) html.setAttribute("data-sl-tab", t); else html.removeAttribute("data-sl-tab"); }
