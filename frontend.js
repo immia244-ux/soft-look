@@ -319,6 +319,34 @@ html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-draw
 html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_lorebookSelectWrapper_"] button{box-sizing:border-box;min-height:0!important;height:34px!important;padding-top:0!important;padding-bottom:0!important;border-radius:9px;font-size:12.5px!important}
 html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_bindingToggle_"]{width:30px!important;height:30px!important;min-width:0!important;min-height:0!important}
 }
+/* 페르소나 고치는 칸: 이름, 버튼, 설명만 보이고 나머지 설정은 접어 둔다. 설명은 적힌 만큼 다 보여 준다 */
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_section_"]{display:contents}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_section_"]>*{flex:0 0 100%;min-width:0}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_actions_"]{order:1!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_locksRow_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>.sl-pm{order:2!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_locksRow_"]:has([class*="_lorebookRow_"]),html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_descControls_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_pronounSection_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_folderRow_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_bindingRow_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_tagBindingSection_"]{order:3!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_descriptionHeader_"]{order:4!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_section_"]>:has(>[class*="_descTextarea_"]){order:5!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]):not([data-sl-more])>[class*="_locksRow_"]:has([class*="_lorebookRow_"]),html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]):not([data-sl-more]) [class*="_descControls_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]):not([data-sl-more])>[class*="_pronounSection_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]):not([data-sl-more])>[class*="_folderRow_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]):not([data-sl-more])>[class*="_bindingRow_"],html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]):not([data-sl-more])>[class*="_tagBindingSection_"]{display:none!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_locksRow_"]:not(:has([class*="_lorebookRow_"])){flex:0 1 auto!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>.sl-pm{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:34px;margin:0 0 0 auto;padding:0 4px 0 8px;border:0;border-radius:9px;background:none;color:var(--lumiverse-text-dim);font-size:12.5px;line-height:1;font-weight:400;font-family:inherit;cursor:pointer}
+.sl-pm svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.sl-pm[aria-expanded="true"] svg{transform:rotate(180deg)}
+:is(.sl-pm):not(html[data-sl-top] .sl-pm){display:none}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_descriptionHeader_"]{height:24px;margin-top:2px}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_descTextarea_"]{display:block;box-sizing:border-box;field-sizing:content;min-height:180px;max-height:none;padding:12px 14px;border-radius:12px;resize:none;line-height:1.6}
+@supports not (field-sizing:content){html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_descTextarea_"]{height:56vh;height:56dvh}}
+html:not([data-sl-big])[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_descTextarea_"]{font-size:14px!important}
+html:not([data-sl-big])[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_nameInput_"]{font-size:14px!important}
+html:not([data-sl-big])[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) [class*="_titleInput_"]{font-size:12.5px!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) :is([class*="_avatarZone_"],[class*="_avatarImg_"]){width:52px!important;height:52px!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"]) :is([class*="_nameInput_"],[class*="_titleInput_"]){height:30px!important}
+html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-drawer"] [class*="_editor_"]:has(>[class*="_pronounSection_"])>[class*="_actions_"]{margin:0;padding:0;border:0}
+/* 최근 사용 항목: 이름을 누르면 접히고, 마지막 모습을 기억한다 */
+[class*="_recentHeader_"][data-sl-fold]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[class*="_recentHeader_"][data-sl-fold]::after{content:"";flex:none;width:14px;height:14px;margin:0 7px 0 auto;background:currentColor;opacity:.7;transition:transform .18s;transform:rotate(180deg);-webkit-mask:var(--sl-dn) center/contain no-repeat;mask:var(--sl-dn) center/contain no-repeat;--sl-dn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+html:not([data-sl-recent]) [class*="_recentHeader_"][data-sl-fold]::after{transform:none}
+html:not([data-sl-recent]) [data-lumiverse-surface="viewport-drawer"] [class*="_recentHeader_"]+div{display:none}
 /* 전역 애드온 라이브러리: 이름만 한 줄씩 보여 주고, 누르면 그 칸만 펼친다 */
 [class*="_addonCard_"]:has(>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"]){flex:none;gap:0;padding:0;border-left-width:1px;border-left-color:var(--lumiverse-border);border-radius:12px;box-shadow:none;--sl-dn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 [class*="_body_"]:has(>[class*="_addonCard_"]>[class*="_addonTopRow_"]>[class*="_addonActionBtn_"]){gap:5px;padding:10px 14px 14px;overscroll-behavior:contain}
@@ -335,10 +363,10 @@ html[data-sl-tab="personas"][data-sl-top] [data-lumiverse-surface="viewport-draw
 .sl-ab{display:flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 14px;border-bottom:1px solid var(--lumiverse-border);color:var(--lumiverse-text)}
 .sl-ab label{position:relative;flex:1;min-width:0;height:32px;display:flex;align-items:center;gap:7px;padding:0 10px;border-radius:10px;background:var(--lumiverse-fill-hover,rgba(128,128,128,.14))}
 .sl-ab label svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
-.sl-ab input{flex:none;width:calc(100%/.85 - 24px);min-width:0;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font:400 16px/1.3 inherit;font-family:inherit;transform:scale(.85);transform-origin:0 50%;-webkit-appearance:none;appearance:none}
+.sl-ab input{flex:none;width:calc(100%/.85 - 24px);min-width:0;margin:0;padding:0;border:0;outline:0;background:none;color:inherit;font-size:16px;line-height:1.3;font-weight:400;font-family:inherit;transform:scale(.85);transform-origin:0 50%;-webkit-appearance:none;appearance:none}
 .sl-ab label{overflow:hidden}
 .sl-ab input::placeholder{color:var(--lumiverse-text-dim)}
-.sl-ab button{flex:none;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--lumiverse-text-dim);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.sl-ab button{flex:none;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:var(--lumiverse-text-dim);font-size:12.5px;line-height:1;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap}
 .sl-ab button[hidden],.sl-an[hidden]{display:none}
 .sl-an{flex:none;margin:0;padding:22px 0;text-align:center;font-size:12.5px;color:var(--lumiverse-text-dim)}
 .sl-dm{position:fixed;left:0;right:0;bottom:0;z-index:9994;background:rgba(20,20,18,.2)}
@@ -714,8 +742,22 @@ export function setup(ctx) {
     if (e.type === "keydown") e.preventDefault(); const on = !card.hasAttribute("data-sl-open"); flip(card, on); shelves.get(card.parentElement)?.show(); if (on) card.scrollIntoView({ block: "nearest" });
   };
   document.addEventListener("click", foldAddon); document.addEventListener("keydown", foldAddon); offs.push(() => { document.removeEventListener("click", foldAddon); document.removeEventListener("keydown", foldAddon); for (const n of document.querySelectorAll(".sl-ab,.sl-an")) n.remove(); for (const n of document.querySelectorAll(ADDON)) n.parentElement.style.flex = ""; for (const n of document.querySelectorAll("[data-sl-skip]")) n.removeAttribute("data-sl-skip"); });
+  // 페르소나 창: 잘 안 쓰는 설정은 '더 보기' 하나로 접고, 최근 사용 항목은 누르면 접힌다
+  try { if (localStorage.getItem("soft_look.recent")) html.setAttribute("data-sl-recent", ""); } catch { /* 접힌 채로 시작한다 */ } offs.push(() => { html.removeAttribute("data-sl-recent"); for (const n of document.querySelectorAll(".sl-pm")) n.remove(); });
+  function tidyPersona() {
+    for (const h of document.querySelectorAll(`${DRAWER} [class*="_recentHeader_"]:not([data-sl-fold])`)) { h.setAttribute("data-sl-fold", ""); h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", String(html.hasAttribute("data-sl-recent"))); }
+    for (const s of document.querySelectorAll(`${DRAWER} [class*="_editor_"]>[class*="_pronounSection_"]`)) {
+      const box = s.parentElement; if (box.querySelector(":scope>.sl-pm")) continue;
+      const b = btn("sl-pm", "더 보기", () => b.setAttribute("aria-expanded", String(box.toggleAttribute("data-sl-more")))); b.setAttribute("aria-expanded", "false"); b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'); box.append(b);
+    }
+  }
+  const foldRecent = (e) => {
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; const h = e.target.closest?.('[class*="_recentHeader_"][data-sl-fold]'); if (!h) return;
+    if (e.type === "keydown") e.preventDefault(); const on = html.toggleAttribute("data-sl-recent"); h.setAttribute("aria-expanded", String(on)); try { if (on) localStorage.setItem("soft_look.recent", "1"); else localStorage.removeItem("soft_look.recent"); } catch { /* 이번에만 바뀐다 */ }
+  };
+  document.addEventListener("click", foldRecent); document.addEventListener("keydown", foldRecent); offs.push(() => { document.removeEventListener("click", foldRecent); document.removeEventListener("keydown", foldRecent); });
   function syncTop() {
-    foldPersona(); foldAddons();
+    foldPersona(); foldAddons(); tidyPersona();
     const on = narrow.matches && topRoot.isConnected && !!gearOf(); if (html.hasAttribute("data-sl-top") !== on) html.toggleAttribute("data-sl-top", on);
     if (!topGear.firstChild) { const g = gearOf()?.querySelector("svg")?.cloneNode(true); if (g) topGear.append(g); }
     const t = nowTab(); if (t !== (html.getAttribute("data-sl-tab") || "")) { if (t) html.setAttribute("data-sl-tab", t); else html.removeAttribute("data-sl-tab"); }
@@ -751,7 +793,7 @@ export function setup(ctx) {
   }
   // 답장이 써지는 동안에는 가끔만 살피고, 화면이 바뀌면 바로 맞춘다
   const soon = () => { if (bar.isConnected !== seenBar || page.isConnected !== seenPage) return sync(); if (!queued) queued = setTimeout(() => { queued = 0; sync(); }, 180); }, mo = new MutationObserver((list) => { for (const r of list) if (!ov.contains(r.target) && !dm.contains(r.target) && !page.contains(r.target) && !dock.contains(r.target)) { soon(); return; } }); mo.observe(document.body, { childList: true, subtree: true }); const hm = new MutationObserver(soon); hm.observe(html, { attributes: true, attributeFilter: ["data-theme-mode", "class"] });
-  const vv = window.visualViewport, zoomed = () => { if (vv && vv.scale > 1.02 && document.activeElement?.matches?.('[data-component="InputArea"] textarea') && !html.hasAttribute("data-sl-big")) { html.setAttribute("data-sl-big", ""); try { localStorage.setItem("soft_look.big", "1"); } catch { /* 다음에 다시 살핀다 */ } } }; try { if (localStorage.getItem("soft_look.big")) html.setAttribute("data-sl-big", ""); } catch { /* 저장이 막혀 있으면 넘어간다 */ } vv?.addEventListener("resize", zoomed); offs.push(() => { vv?.removeEventListener("resize", zoomed); html.removeAttribute("data-sl-big"); });
+  const vv = window.visualViewport, zoomed = () => { if (vv && vv.scale > 1.02 && document.activeElement?.matches?.('[data-component="InputArea"] textarea,[data-lumiverse-surface="viewport-drawer"] [class*="_editor_"] :is(input,textarea)') && !html.hasAttribute("data-sl-big")) { html.setAttribute("data-sl-big", ""); try { localStorage.setItem("soft_look.big", "1"); } catch { /* 다음에 다시 살핀다 */ } } }; try { if (localStorage.getItem("soft_look.big")) html.setAttribute("data-sl-big", ""); } catch { /* 저장이 막혀 있으면 넘어간다 */ } vv?.addEventListener("resize", zoomed); offs.push(() => { vv?.removeEventListener("resize", zoomed); html.removeAttribute("data-sl-big"); });
   const key = (e) => { if (ov.hidden || e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); close(); }; window.addEventListener("keydown", key, true); ov.addEventListener("keydown", (e) => e.stopPropagation());
   offs.push(ctx.onBackendMessage((m) => {
     if (m?.type === "sl_art") { try { localStorage.setItem("soft_look.art", JSON.stringify({ k: m.id, v: ART_V, src: m.src })); } catch { /* 다음에 다시 받는다 */ } asked = ""; hang(m.id, m.src); return; }
