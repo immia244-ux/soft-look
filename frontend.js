@@ -825,6 +825,37 @@ export function setup(ctx) {
   // 답장이 써지는 동안에는 가끔만 살피고, 화면이 바뀌면 바로 맞춘다
   const soon = () => { if (bar.isConnected !== seenBar || page.isConnected !== seenPage) return sync(); if (!queued) queued = setTimeout(() => { queued = 0; sync(); }, 180); }, mo = new MutationObserver((list) => { for (const r of list) if (!ov.contains(r.target) && !dm.contains(r.target) && !page.contains(r.target) && !dock.contains(r.target)) { soon(); return; } }); mo.observe(document.body, { childList: true, subtree: true }); const hm = new MutationObserver(soon); hm.observe(html, { attributes: true, attributeFilter: ["data-theme-mode", "class"] });
   const vv = window.visualViewport, zoomed = () => { if (vv && vv.scale > 1.02 && document.activeElement?.matches?.('[data-component="InputArea"] textarea,[data-lumiverse-surface="viewport-drawer"] [class*="_editor_"] :is(input,textarea)') && !html.hasAttribute("data-sl-big")) { html.setAttribute("data-sl-big", ""); try { localStorage.setItem("soft_look.big", "1"); } catch { /* 다음에 다시 살핀다 */ } } }; try { if (localStorage.getItem("soft_look.big")) html.setAttribute("data-sl-big", ""); } catch { /* 저장이 막혀 있으면 넘어간다 */ } vv?.addEventListener("resize", zoomed); offs.push(() => { vv?.removeEventListener("resize", zoomed); html.removeAttribute("data-sl-big"); });
+  // 키보드가 올라오면, 키보드에 가려지는 창은 무엇이든 남은 화면만큼 줄이고 끝까지 밀어 볼 수 있게 한다. 이미 스스로 비켜서는 창은 건드리지 않는다
+  const dodge = (() => {
+    const root = document.documentElement, did = new Map(); let wait = 0, late = 0;
+    const px = (n) => parseFloat(getComputedStyle(root).getPropertyValue(n)) || 0, up = (n) => n.parentElement || n.getRootNode?.()?.host || null;
+    const put = (n, k, v) => { let o = did.get(n); if (!o) did.set(n, o = new Map()); if (!o.has(k)) o.set(k, [n.style.getPropertyValue(k), n.style.getPropertyPriority(k)]); n.style.setProperty(k, v, "important"); };
+    const back = () => { for (const [n, o] of did) for (const [k, [v, p]] of o) { if (v) n.style.setProperty(k, v, p); else n.style.removeProperty(k); } did.clear(); };
+    const typing = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a && (a.isContentEditable || a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(?:checkbox|radio|range|button|submit|color|file|reset|image)$/.test(a.type))) ? a : null; };
+    const fit = () => {
+      const a = typing(), cover = px("--app-keyboard-inset-bottom"); if (!a || cover < 80 || a.closest('[data-component="InputArea"]')) return back();
+      const line = []; for (let n = up(a); n && n !== document.body && n !== root; n = up(n)) { line.unshift(n); if (getComputedStyle(n).position === "fixed") break; }
+      const box = line[0]; if (!box || getComputedStyle(box).position !== "fixed" || box.querySelector('[data-component="InputArea"]')) return back();
+      const keep = line.map((n) => n.scrollTop); back(); line.forEach((n, i) => { if (keep[i]) n.scrollTop = keep[i]; });
+      const vv = window.visualViewport, high = px("--app-visual-viewport-height") || vv?.height || innerHeight, off = px("--app-visual-viewport-offset-top"), low = off + high - 6, top = off + Math.max(6, px("--app-interactive-safe-top"));
+      const scrolls = (n) => /auto|scroll|overlay/.test(getComputedStyle(n).overflowY), R = (n) => n.getBoundingClientRect(), full = (n) => R(n).height > innerHeight - 60;
+      const own = line.slice().reverse().find((n) => scrolls(n) && !(n === box && full(n))), panel = line.find((n) => !full(n)) || box;
+      // 글 쓰는 칸을 담은 자리가 이미 키보드 위에서 끝나면 그 창이 알아서 하고 있는 것이다
+      if (R(own || panel).bottom <= low + 8 && R(a).bottom <= low + 8) return;
+      if (full(box)) { put(box, "box-sizing", "border-box"); put(box, "padding-bottom", `${Math.round(R(box).bottom - low)}px`); }
+      let room = low; for (const n of line) { if (full(n) && n === box) continue;
+        let r = R(n); if (r.height > room - top) { put(n, "max-height", `${Math.round(room - top)}px`); put(n, "min-height", "0px"); r = R(n); }
+        if (n === (full(box) ? panel : box) && r.bottom > room + 1) { put(n, "translate", `0 ${Math.round(room - r.bottom)}px`); r = R(n); }
+        if (r.bottom > room + 1) { put(n, "max-height", `${Math.max(90, Math.round(room - r.top))}px`); put(n, "min-height", "0px"); r = R(n); }
+        room = Math.min(room, r.bottom); if (n === own) break; }
+      const roll = own || panel; if (!own) put(roll, "overflow-y", "auto"); put(roll, "overscroll-behavior", "contain"); put(roll, "touch-action", "pan-y");
+      const s = R(roll), t = R(a); if (t.height < s.height - 40 && (t.bottom > s.bottom - 14 || t.top < s.top + 14)) roll.scrollTop += t.top - s.top - (s.height - t.height) / 2;
+    };
+    const go = () => { clearTimeout(wait); clearTimeout(late); wait = setTimeout(fit, 60); late = setTimeout(fit, 420); }, EV = ["lumiverse:keyboard-viewport", "orientationchange"];
+    document.addEventListener("focusin", go); document.addEventListener("focusout", go); for (const e of EV) window.addEventListener(e, go);
+    return () => { clearTimeout(wait); clearTimeout(late); back(); document.removeEventListener("focusin", go); document.removeEventListener("focusout", go); for (const e of EV) window.removeEventListener(e, go); };
+  })();
+  offs.push(dodge);
   // 프롬프트 세부 구성: 항목을 누르면 아래에 있는 내용으로 바로 내려간다
   const peek = (e) => { const row = e.target?.closest?.('[class*="_accordionBody_"] [class*="_entryRow_"]'), box = row?.closest('[class*="_modal_"]'); if (!box || !matchMedia("(max-width:600px)").matches) return; setTimeout(() => box.querySelector('[class*="_entryInspector_"]')?.scrollIntoView({ block: "start", behavior: "smooth" }), 80); };
   document.addEventListener("click", peek); offs.push(() => document.removeEventListener("click", peek));
